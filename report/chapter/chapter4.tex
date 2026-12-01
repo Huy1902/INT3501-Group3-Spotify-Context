@@ -1,0 +1,83 @@
+\chapter{CONCLUSION}
+\label{ch:conclusion}
+
+This report analysed the personalized music recommendation process
+on Spotify from a Service Science perspective. The Work System
+Framework and the Resource--Value Map (Chapter~\ref{ch:analysis})
+described which actors and resources take part in value
+co-creation. The process analysis (Chapter~\ref{ch:process})
+modelled the current process in BPMN and located five problems:
+no channel for the current need, a specificity mismatch,
+rework by the listener, waiting for profile refresh, and
+noisy or missing inputs, with no channel for current need as the root cause. Linking them
+to the Resource--Value Map showed that the listener's current
+context affects value-in-use but is not integrated as a resource in
+the service process.
+
+The improvement hypothesis, a step in which the listener declares
+the listening context, was evaluated in two complementary ways: a
+numerical simulation with assumed listener behaviour
+(Chapter~\ref{ch:quant}) and a neural experiment in which the listener
+is represented by a model trained on real Spotify sessions
+(Chapter~\ref{ch:neural}).
+
+\begin{itemize}[nosep]
+    \item \textbf{Numerical simulation.} Under its assumptions,
+    declaring the context reduced early skips and manual searches, but
+    delayed the first accepted track unless declaring takes about two
+    seconds or less. Inferring the context without listener effort did
+    better at the default values; declaring wins only when adoption is
+    high or inference is unreliable. Letting the listener mix two tags
+    helped less than a single tag, which in this model follows from
+    each session having one context.
+    \item \textbf{Real sessions.} In real listening data, tracks that do
+    not fit what the listener has just kept are skipped more often,
+    which supports the diagnosis that the missing current need
+    causes rework. The effect is smaller than the simulation assumed,
+    and the listener's own skipping habit matters more.
+    \item \textbf{The proposal in its current form.} With a user model
+    trained on real sessions, a choice among four broad tags, single or
+    combined, did not reduce skips, because such tags are too coarse to describe most
+    listeners' need. Inferring the context from time of day was
+    no better than guessing the most common listening mode.
+\end{itemize}
+
+Taken together, the evidence supports the diagnosis but not a
+four-tag declaration step. The service should let the listener state
+the current need more specifically, for example with tags that are
+refined by the first tracks the listener keeps, and apply that
+information immediately within the session, rather than rely on
+time of day (Table~\ref{tab:tobe_revised}). With the learned listener,
+even exact knowledge of the need lowered the skip rate by only about
+one point, so this direction still needs a test with real listeners. The inferred alternative resembles
+daylist~\cite{spotify2024daylist}; the declared one differs from
+Spotify's request features by being one tap on Home for all
+listeners~\cite{spotify2026discovery}.
+
+\paragraph{Limitations.}
+\begin{itemize}[nosep]
+    \item The numerical results depend on assumed parameters; only the
+    skip-time distribution, the calibration target and the session
+    length come from published sources (Section~\ref{sec:limits}).
+    \item The real data contain no declared activity and no user
+    identifiers. Listening modes are derived from the audio of the
+    tracks a listener kept, and AS-IS uses the average listener's
+    profile instead of a personal history
+    (Section~\ref{sec:neural_limits}).
+    \item The trained listener judges recommendations it never
+    observed and tends to react less sharply than a real listener, so
+    the differences between services may be understated.
+    \item No real listener used a declaration step in either
+    experiment, so adoption, declaration time and annoyance remain
+    assumptions. The analysis covers one surface of one platform and
+    may not generalise to other recommendation services.
+\end{itemize}
+
+\paragraph{Future work.}
+The next step is a small study with real listeners that measures what
+the analysis could only assume: how much more often a track is
+accepted when it fits the stated need, how many listeners use a
+declaration step, and how long it takes. The study should compare
+four broad tags with a finer, adaptive choice, and with a combined
+design in which the service infers the context and the listener
+corrects it with one tap.

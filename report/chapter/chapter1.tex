@@ -1,0 +1,111 @@
+\chapter{INTRODUCTION}
+\label{ch:intro}
+
+%---------------------------------------------------------------------
+\section{Service Problem}
+%---------------------------------------------------------------------
+
+Spotify's personalized recommendation service suggests music on
+surfaces such as the Home feed, so that listeners do not have to
+search for specific songs. The service is a service system in which
+listeners and Spotify both contribute resources: listeners provide
+their preferences and interaction signals, and Spotify provides the
+catalogue, the recommendation capability, and the application.
+
+The problem studied in this report is that the recommendation
+process has \emph{no channel through which the listener can state
+the current listening context}. A listener who is studying,
+exercising, commuting, or relaxing needs different music, but
+recommendations are derived mainly from past behaviour. When the
+suggestions do not fit their need, the listener corrects the service
+by skipping tracks repeatedly and, eventually, by searching manually
+or leaving. This rework removes the
+value that the recommendation service is meant to create.
+
+The people served are listeners who rely on personalized surfaces
+instead of searching. The expected benefit of an improvement is a
+listening session that reaches suitable music sooner, with fewer
+early skips and fewer fallbacks to manual search.
+
+%---------------------------------------------------------------------
+\section{Scope}
+%---------------------------------------------------------------------
+
+Table~\ref{tab:scope} states the boundary of the study. Spotify is
+the survey context of this report; the object of study is the
+service process, not the platform as a product.
+
+\begin{table}[H]
+    \centering
+    \caption{Scope of the study}
+    \label{tab:scope}
+    \small
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\linewidth}{>{\bfseries}p{0.22\linewidth} X}
+        \toprule
+        Start point &
+        A listener wants to listen to music in a specific
+        context and opens the application. \\
+        \midrule
+        End point &
+        The listening session ends: the listener has been playing
+        suitable music, has fallen back to manual search, or has
+        left. \\
+        \midrule
+        In scope &
+        The listener's interaction with personalized recommendations:
+        browsing, selecting, listening, skipping, and searching; the
+        information the service receives from the listener; one
+        proposed change to that information flow. \\
+        \midrule
+        Out of scope &
+        Spotify's proprietary algorithms and their implementation;
+        the streaming infrastructure; licensing and royalty
+        processes; podcasts and audiobooks; artists and labels as
+        research subjects (they appear only as actors in the
+        Resource--Value Map). \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+%---------------------------------------------------------------------
+\section{Research Question and Metrics}
+%---------------------------------------------------------------------
+
+\begin{quote}
+\textit{Compared with the current recommendation process, does a
+step in which the listener declares the listening context (Focus,
+Workout, Commute, Chill) reduce early skips, the time to the first
+accepted track, and manual search --- and under which conditions of
+adoption and input noise?}
+\end{quote}
+
+The same metrics are used for the current process (AS-IS) and for
+every alternative (TO-BE): early-skip rate, time to the first
+accepted track, manual-search rate, and abandon rate. Their units and
+formulas are given in Section~\ref{sec:metrics}.
+
+%---------------------------------------------------------------------
+\section{Approach and Outline}
+%---------------------------------------------------------------------
+
+The report uses one main framework, the Work System
+Framework~\cite{alter2013work}, to describe the service system.
+Unified Services Theory~\cite{sampson2006ust} is used only as a
+supporting lens for one point: the service depends on inputs
+supplied by the customer.
+
+The group has no access to Spotify's internal data and did not run a
+user study. The quantitative analysis therefore combines a
+\textbf{simulation under stated assumptions} with a neural experiment
+in which the listener is a model trained on public, real Spotify
+listening sessions. Neither is experimental evidence of how listeners
+would use the proposed step.
+
+Chapter~\ref{ch:system_overview} describes and analyses the service
+system; Chapter~\ref{ch:process} models the current process in BPMN,
+diagnoses it, and proposes the TO-BE; Chapter~\ref{ch:quant}
+evaluates the proposal with a numerical model and
+Chapter~\ref{ch:neural} with a user model trained on real
+listening sessions;
+Chapter~\ref{ch:conclusion} concludes.

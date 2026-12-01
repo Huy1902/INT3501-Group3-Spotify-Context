@@ -1,0 +1,364 @@
+\chapter{NEURAL EXPERIMENT}
+\label{ch:neural}
+
+%---------------------------------------------------------------------
+\section{Goal}
+\label{sec:neural_goal}
+%---------------------------------------------------------------------
+
+Chapter~\ref{ch:quant} compared AS-IS with TO-BE~A, B and C in a
+simulation whose listener follows assumed rules. The weak point of that
+comparison is the listener itself: how often a listener skips a track
+that does not fit the moment was assumed, not observed. This chapter
+repeats the same comparison with a simulated listener that is closer
+to reality: a neural network trained on real Spotify listening
+sessions~\cite{brost2019mssd}. The network learns from real data how
+listeners react to the tracks they are offered, and then plays the
+listener in the simulation (Figure~\ref{fig:neural_pipeline}). The
+group had tried the same approach earlier on MovieLens-1M movie
+ratings (Table~\ref{tab:neural_auc}); listening sessions suit it
+better because, unlike ratings, they show how a listener reacts track
+by track.
+
+The chapter answers one question: \emph{when the listener is learned
+from real behaviour, do TO-BE~A, TO-BE~B and TO-BE~C still reduce skips
+compared with AS-IS?}
+
+\begin{figure}[!htbp]
+    \centering
+    \begin{tikzpicture}[
+        box/.style={draw, rounded corners, align=center, text width=3.1cm,
+                    minimum height=1.7cm, font=\footnotesize},
+        arr/.style={->, thick}]
+        \node[box, fill=blue!8] (a) at (0,0)
+            {\textbf{1. Learn the listener}\\ network trained on real sessions};
+        \node[box] (b) at (3.8,0)
+            {\textbf{2. Recommend}\\ each service offers 10 tracks};
+        \node[box] (c) at (7.6,0)
+            {\textbf{3. Judge}\\ the trained listener predicts which tracks are skipped};
+        \node[box] (d) at (11.4,0)
+            {\textbf{4. Compare}\\ same metrics for the four services};
+        \draw[arr] (a) -- (b);
+        \draw[arr] (b) -- (c);
+        \draw[arr] (c) -- (d);
+    \end{tikzpicture}
+    \caption{Design of the neural experiment. The only change from
+    Chapter~\ref{ch:quant} is step~1: the listener no longer follows
+    assumed rules but is a network trained on real listening sessions.}
+    \label{fig:neural_pipeline}
+\end{figure}
+
+%---------------------------------------------------------------------
+\section{Setup}
+\label{sec:neural_setup}
+%---------------------------------------------------------------------
+
+\paragraph{Real data.}
+The public mini release of the Music Streaming Sessions Dataset
+contains 10{,}000 real listening sessions of 10 to 20 tracks, about
+168{,}000 plays with a skip flag, and audio features for every track
+(energy, acousticness, danceability, valence and others). Each session
+also records the hour of day, the type of playlist and whether the
+listener is a Premium user. The data contain no user identifiers and
+no declared activity. The group obtained the session log and the
+track-feature file from a public Kaggle
+mirror of the mini release~\cite{kaggle2021mssdmirror}, which states
+no licence; the data are used here for course research only.
+
+\paragraph{How the context is represented.}
+Because listeners never declared an activity, the context has to be
+read from behaviour. The \emph{need of the moment} of a session is the
+average sound of the tracks the listener kept (did not skip) in the
+first five plays. Grouping these needs gives four listening modes
+(Table~\ref{tab:neural_modes}), which stand for the four context tags
+of the proposal.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{The four listening modes found in the real sessions, which
+    play the role of the four context tags. One broad mode covers more
+    than half of the sessions, so knowing that a listener is in it says
+    little about what they want.}
+    \label{tab:neural_modes}
+    \small
+    \begin{tabular}{lcl}
+        \toprule
+        Mode & Share of sessions & Character (relative to the average track) \\
+        \midrule
+        1 & 56\% & danceable, speech-heavy \\
+        2 & 26\% & energetic, not acoustic \\
+        3 & 10\% & acoustic, calm \\
+        4 & \phantom{0}7\% & cheerful, danceable \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\paragraph{The trained listener.}
+A neural network predicts whether a listener skips a track, from the
+track's audio features, the session's information, the need of the
+moment, and the listener's reactions to the earlier tracks of the
+session. It is trained on 70\% of the sessions. Table~\ref{tab:neural_auc}
+shows that it is a credible stand-in for a real listener: it predicts
+skips in unseen sessions far better than chance and far better than
+the MovieLens model of the earlier experiment.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{How well the trained listener predicts real skips in unseen
+    sessions (AUC: 0.5 is chance, 1 is perfect). Its accuracy comes
+    mainly from how the listener reacted to the earlier tracks: real
+    listeners who skip early keep skipping.}
+    \label{tab:neural_auc}
+    \small
+    \begin{tabular}{lc}
+        \toprule
+        Information given to the network & AUC \\
+        \midrule
+        Track and session information only & 0.55 \\
+        + reactions to the earlier tracks & 0.76 \\
+        + need of the moment & 0.75 \\
+        \midrule
+        Earlier experiment: MovieLens-1M ratings & 0.60 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\paragraph{The services.}
+The services follow Chapter~\ref{ch:quant} and differ only in what
+they know about the context. Each recommends 10 tracks from a
+catalogue of 2{,}000, ranked by how close a track sounds to a target,
+with a small bonus for popularity.
+\begin{itemize}[nosep]
+    \item \textbf{AS-IS} knows no context and targets the average
+    listener (the data have no personal history).
+    \item \textbf{TO-BE~A} targets the mode the listener declares, with
+    the adoption (40\%) and error (10\%) rates of
+    Chapter~\ref{ch:quant}; otherwise it behaves as AS-IS.
+    \item \textbf{TO-BE~B} targets a mode inferred from the hour, the day
+    of the week, Premium status, playlist type and shuffle.
+    \item \textbf{TO-BE~C} is the variant of TO-BE~A from Chapter~\ref{ch:quant}: the listener may
+    declare a mix of up to two tags, weighted by how well each describes
+    the current need, with the same adoption and error rates. It tests
+    whether combining tags makes the declaration specific enough.
+\end{itemize}
+The trained listener then judges the recommendations for 2{,}000 real
+sessions it has never seen. As in Chapter~\ref{ch:quant}, the metrics
+are the skip rate, the skips among the first three tracks, and leaving
+the feed, i.e.\ three skips in a row at the start ($K=3$).
+
+%---------------------------------------------------------------------
+\section{Results: AS-IS Against TO-BE}
+\label{sec:neural_results}
+%---------------------------------------------------------------------
+
+With a listener learned from real behaviour, none of the alternatives
+reduces skips in a meaningful way (Table~\ref{tab:neural_results}).
+TO-BE~A and TO-BE~C perform like AS-IS, and TO-BE~B is only slightly
+better. Even
+a service that knew every listener's exact need would gain little more.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{AS-IS against TO-BE judged by the trained listener on unseen real
+    sessions. The four services are almost equal, and even perfect
+    knowledge of the need gains only about one point: with real
+    behaviour, the context alone cannot remove most skips.}
+    \label{tab:neural_results}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{lccc}
+        \toprule
+        Service & Skip rate (\%) & Skips in first 3 (\%) & Leaving the feed (\%) \\
+        \midrule
+        AS-IS & 56.3 [55.3, 57.3] & 55.9 [55.3, 56.6] & 26.5 [25.4, 27.5] \\
+        TO-BE A (declared) & 56.6 [55.7, 57.4] & 56.3 [55.8, 56.9] & 26.7 [25.7, 27.6] \\
+        TO-BE B (inferred) & 55.4 [54.8, 56.1] & 55.5 [54.8, 56.2] & 26.6 [25.6, 27.7] \\
+        TO-BE C (mixed tags) & 56.5 [55.9, 57.1] & 56.3 [55.8, 56.9] & 26.7 [25.9, 27.5] \\
+        \midrule
+        Exact need known (upper bound) & 55.0 [54.8, 55.3] & 54.8 [54.5, 55.1] & 24.8 [24.3, 25.2] \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Four findings explain this result.
+
+\paragraph{1. The mechanism is real, but small.}
+The real logs, without any model, confirm the diagnosis: tracks that
+sound unlike what the listener has just kept are skipped more often
+(Figure~\ref{fig:neural_logs}). This is direct evidence for F2. The
+effect, however, is smaller than the habits of the listener: some
+listeners skip much more than others whatever they are offered. The
+benefit of knowing the context is therefore real but modest, and much
+smaller than the numerical model of Chapter~\ref{ch:quant} assumed.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.75\linewidth]{figures/sim/mssd_real_logs.png}
+    \caption{Real Spotify sessions, no model involved. Tracks that fit
+    the listener's current need less are skipped more, for light,
+    medium and heavy skippers alike: the missing context (F2) does cause
+    rework. The gap between the three groups is larger than the effect
+    of fit, so the listener's habit matters more than the track.}
+    \label{fig:neural_logs}
+\end{figure}
+
+\paragraph{2. Four tags are too coarse (TO-BE~A).}
+One listening mode covers more than half of the sessions and is close
+to the average listener (Table~\ref{tab:neural_modes}). For most
+listeners, declaring it tells the service nothing new, so TO-BE~A
+recommends almost the same tracks as AS-IS. The benefit grows only as
+the choice becomes more specific (Figure~\ref{fig:neural_granularity}).
+This is failure point F1, the specificity mismatch, appearing inside
+the proposed solution.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.75\linewidth]{figures/sim/mssd_granularity.png}
+    \caption{Trained listener, every listener declares. The more specific the
+    choice offered to the listener, the fewer the skips; four broad
+    tags are not enough to beat AS-IS.}
+    \label{fig:neural_granularity}
+\end{figure}
+
+\paragraph{3. Time of day says little about the need (TO-BE~B).}
+The classifier behind TO-BE~B is no more accurate than always guessing
+the most common mode. Its small gain comes from leaning towards that
+mode, not from understanding the listener. In real sessions, passive
+signals such as the hour or the playlist type do not reveal what the
+listener wants now.
+
+\paragraph{4. Mixing tags does not help either (TO-BE~C).}
+Letting the listener combine two tags gives the same result as a
+single tag (Figure~\ref{fig:neural_abc}): a blend of broad profiles is
+still broad. Declaring, alone or mixed, helps the large mainstream mode
+slightly but hurts the smaller modes, because the average sound of a
+small mode is not what any single listener in it wants. For the same
+reason, more adoption does not improve the result. Specificity has to
+come from finer options or from the listener's own behaviour, not from
+combining the same four tags.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.95\linewidth]{figures/sim/mssd_abc.png}
+    \caption{All four services judged by the trained listener. (a)
+    Declaring a tag, alone (TO-BE~A) or mixed (TO-BE~C), helps only the
+    large mainstream mode and hurts the smaller ones, whose average
+    sound fits few of their listeners. (b) More declaration does not
+    reduce skips; the lines of TO-BE~A and TO-BE~C overlap, so mixing
+    tags adds nothing.}
+    \label{fig:neural_abc}
+\end{figure}
+
+%---------------------------------------------------------------------
+\section{Comparison with the Numerical Experiment}
+\label{sec:neural_compare}
+%---------------------------------------------------------------------
+
+\begin{table}[!htbp]
+    \centering
+    \caption{The two experiments side by side. They agree on the
+    diagnosis but not on the value of the proposal: once the listener
+    is learned from real data, the question is no longer whether to
+    declare or to infer the context, but how specific the context must
+    be.}
+    \label{tab:neural_compare}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\linewidth}{|>{\RaggedRight\arraybackslash}p{0.25\linewidth} | >{\RaggedRight\arraybackslash}X | >{\RaggedRight\arraybackslash}X|}
+        \hline
+        & \textbf{Numerical experiment (Ch.~\ref{ch:quant})} & \textbf{Neural experiment (this chapter)} \\
+        \hline
+        Listener & follows assumed rules & network trained on real sessions \\
+        \hline
+        Does a context mismatch cause skips? & yes, by assumption & yes, observed in real logs, but moderately \\
+        \hline
+        Effect of TO-BE~A on early skips & $-5.3$ points & no reduction \\
+        \hline
+        Effect of TO-BE~B on early skips & $-7.6$ points & $-0.9$ points, from guessing the most common mode \\
+        \hline
+        Effect of TO-BE~C on early skips & $-2.3$ points, less than TO-BE~A & no reduction \\
+        \hline
+        Better alternative & TO-BE~B at the defaults; TO-BE~A with high adoption; TO-BE~C never & none, with four broad tags, single or mixed \\
+        \hline
+        What decides the result & adoption and inference accuracy & how specific the context is \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+Both experiments support the diagnosis that the current need is
+missing from the process (F2). They differ in how much the proposal
+helps, because the numerical model assumed a large difference between
+tracks that fit and tracks that do not, whereas real behaviour shows a
+smaller one. The neural experiment therefore moves the design question
+from \emph{how} the context is obtained to \emph{how specific} it is
+(Table~\ref{tab:neural_compare}).
+
+%---------------------------------------------------------------------
+\section{Implications for the Service Design}
+\label{sec:neural_implications}
+%---------------------------------------------------------------------
+
+In the Resource--Value Map, the proposal turns the listener's context
+into a resource that the listener contributes to the service. The
+neural experiment shows that this resource creates value only if it
+is specific. A four-tag declaration asks for effort from the listener
+but gives the service almost no new information, so it costs more than
+it returns, and letting the listener combine tags (TO-BE~C) does not
+change this. A better TO-BE would let the first tracks the listener
+keeps refine the declared tag, and apply this information immediately
+within the session, which also addresses the waiting point W1.
+Inferring the context from time of day alone should not be relied on.
+
+\paragraph{Revised TO-BE.} Table~\ref{tab:tobe_revised} states this
+design step by step. It keeps the single optional tap of TO-BE~A and
+the BPMN in Figure~\ref{fig:bpmn_tobe},
+and adds one backstage task
+after \emph{Listen to the track}: re-rank the rest of the queue from
+the tracks kept so far. The refined target is the \emph{need of the
+moment} of Section~\ref{sec:neural_setup}, which the real logs link to
+fewer skips (Figure~\ref{fig:neural_logs}).
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Revised TO-BE: a declared tag refined within the session.}
+    \label{tab:tobe_revised}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabularx}{\linewidth}{>{\RaggedRight\arraybackslash}p{0.13\linewidth} >{\RaggedRight\arraybackslash}X >{\RaggedRight\arraybackslash}p{0.3\linewidth}}
+        \toprule
+        \textbf{Step} & \textbf{What happens} & \textbf{Problem addressed} \\
+        \midrule
+        Declare & The listener taps one of four tags, or keeps the last one, as in TO-BE~A. & F2: the need enters the process \\
+        Refine & After the first kept tracks, the target moves from the tag's average sound to the sound of the tracks this listener kept. & F1: the tag becomes specific \\
+        Apply now & The rest of the queue is re-ranked within the same session. & W1: no wait for a profile refresh \\
+        Forget & The refined target is used for this session only, unless the listener saves it. & Privacy; X1: the long-term history stays clean \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The neural experiment also bounds what this design can achieve: even a
+service that knew each listener's exact need lowered the skip rate by
+only about one point (Table~\ref{tab:neural_results}). The revised
+TO-BE is therefore a direction to test with real listeners, not a
+result of this report.
+
+%---------------------------------------------------------------------
+\section{Limits}
+\label{sec:neural_limits}
+%---------------------------------------------------------------------
+
+\begin{itemize}[nosep]
+    \item \textbf{Context read from behaviour.} The data have no declared
+    activity; the listening modes describe what was played, not why.
+    \item \textbf{No personal history.} Without user identifiers, AS-IS
+    targets the average listener instead of a personal long-term
+    profile.
+    \item \textbf{The trained listener extrapolates.} It judges tracks
+    that were never played in that session. A network trained on logs
+    also tends to react less sharply than a real listener, so the
+    differences between services are more likely understated than
+    overstated.
+    \item \textbf{Small, older sample.} The mini release covers 10{,}000
+    sessions from 2018 and is intended for research use. Time to the
+    first accepted track and declaration time are not modelled.
+\end{itemize}

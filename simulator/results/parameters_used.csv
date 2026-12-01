@@ -1,0 +1,20 @@
+parameter,value,unit,source,rationale
+context_mix,"[0.3, 0.15, 0.25, 0.3]",share,ASSUMPTION,Plausible everyday mix of Focus/Workout/Commute/Chill; swept (uniform to single-dominant).
+p_hit,0.85,probability,ASSUMPTION,"Fit-to-context drives acceptance; the size of this lift over p_miss is THE benefit of knowing context, so it is swept (with p_miss re-calibrated)."
+p_miss,0.56125,probability,CALIBRATED,Solved by bisection so that AS-IS early-skip rate = 35.05% (Lamere 2014).
+p_self,0.8,probability,ASSUMPTION,Self-chosen tracks are kept more often than recommended ones; not swept.
+patience_k,3,tracks,ASSUMPTION,Small number of consecutive skips before leaving the feed; swept 1-6.
+abandon_share,0.3,share,ASSUMPTION,Some impatient listeners close the app rather than search.
+search_success,0.85,probability,ASSUMPTION,Most searches find something to play.
+search_time_mean,30.0,s,ASSUMPTION,Typing + scanning results; exponential distribution.
+open_time_mean,10.0,s,ASSUMPTION,Opening the app and scanning Home; exponential distribution.
+session_len_min,10,tracks,LITERATURE,"Brost et al. 2019, Sec. 4.1: sessions of 10 to 20 interactions."
+session_len_max,20,tracks,LITERATURE,"Brost et al. 2019, Sec. 4.1 (cap of 20 is a dataset privacy cut-off). Uniform shape is an ASSUMPTION."
+accepted_listen_s,180.0,s,ASSUMPTION,Time-keeping only; no metric depends on it.
+profile_noise,0.1,share,ASSUMPTION,Shared accounts / accidental plays pollute the long-term profile; swept 0-0.4.
+targeting_precision,0.8,share,ASSUMPTION,A context-targeted list is not perfectly on-context; swept 0.5-0.95.
+noise_filter,0.5,share,ASSUMPTION,Filtering by context removes part of the off-profile noise; swept 0-1.
+adoption,0.4,share,ASSUMPTION,Unknown real uptake of an extra tap; swept 0-1.
+misdeclaration,0.1,probability,ASSUMPTION,Listeners sometimes pick the wrong tag; swept 0-0.6.
+declaration_time,4.0,s,ASSUMPTION,One or two taps; swept 0-30.
+inference_accuracy,0.6,probability,ASSUMPTION,Time/device signals are imperfect; 0.25 = chance level; swept 0.25-1.

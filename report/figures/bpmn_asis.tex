@@ -1,0 +1,113 @@
+% BPMN AS-IS: finding music that fits the current moment through personalized recommendations.
+% Drawn in TikZ; Spotify's lanes describe a conceptual process, not Spotify's implementation.
+\begin{tikzpicture}[bpmn]
+  % ---------------- pools and lanes ----------------
+  \draw[thick] (0,-0.6) rectangle (25.4,4.8);
+  \draw[thick] (0.7,-0.6) -- (0.7,4.8);
+  \node[rotate=90, font=\small\bfseries] at (0.35,1.85) {Listener};
+
+  \draw[thick] (0,-10.0) rectangle (25.4,-1.4);
+  \draw[thick] (0.7,-10.0) -- (0.7,-1.4);
+  \draw (1.4,-10.0) -- (1.4,-1.4);
+  \draw (0.7,-4.3) -- (25.4,-4.3);
+  \draw (0.7,-7.2) -- (25.4,-7.2);
+  \node[rotate=90, font=\small\bfseries] at (0.35,-5.7) {Spotify (conceptual)};
+  \node[rotate=90, font=\scriptsize, align=center] at (1.05,-2.85) {App\\(frontstage)};
+  \node[rotate=90, font=\scriptsize, align=center] at (1.05,-5.75) {Recommen-\\dation};
+  \node[rotate=90, font=\scriptsize, align=center] at (1.05,-8.6) {Data \&\\profile};
+
+  % ---------------- Listener ----------------
+  \node[startev] (ls) at (2.2,3) {};
+  \node[lbl, below=1mm of ls] {Need to\\listen in a\\context};
+  \node[task] (lopen) at (4.4,3) {Open the app};
+  \node[task] (lbrowse) at (9.4,3) {Browse Home and select a playlist};
+  \node[task] (llisten) at (12.6,3) {Listen to the track};
+  \node[gw] (g1) at (15.1,3) {}; \bpmnxor{g1}
+  \node[lbl, above=1mm of g1] {Track fits\\?};
+
+  % Changed Section: Keep listening -> XOR -> (yes: loop) / (no: end)
+  \node[task] (lkeep) at (17.3,3) {Keep listening};
+  \node[gw] (g4) at (19.9,3) {}; \bpmnxor{g4}
+  \node[lbl, above=1mm of g4] {Continue\\playlist?};
+  \node[endev] (e1) at (24.4,3.0) {};
+  \node[lbl, above=1mm of e1] {Session ended\\by listener};
+
+  \node[task] (lskip) at (15.1,0.8) {Skip the track};
+  \node[gw] (g2) at (17.5,0.8) {}; \bpmnxor{g2}
+  \node[lbl, above=1mm of g2] {$K$ skips\\in a row?};
+  \node[gw] (g3) at (19.9,0.8) {}; \bpmnxor{g3}
+  \node[lbl, below=1mm of g3] {Search\\or leave?};
+  \node[task] (lsearch) at (22.1,0.8) {Search manually};
+  \node[endev] (e2) at (24.4,0.8) {};
+  \node[lbl, below=1mm of e2] {Need met by\\manual search};
+  \node[endev] (e3) at (24.4,2.2) {};
+  \node[lbl, below=1mm of e3] {Session\\abandoned};
+
+  \draw[seq] (ls) -- (lopen);
+  \draw[seq] (lopen) -- (lbrowse);
+  \draw[seq] (lbrowse) -- (llisten);
+  \draw[seq] (llisten) -- (g1);
+  \draw[seq] (g1) -- node[lbl, above] {yes} (lkeep);
+  \draw[seq] (lkeep) -- (g4);
+  \draw[seq] (g4) -- node[lbl, above] {no} (e1);
+  \draw[seq] (g4.north) -- ++(0,0.9) -| node[lbl, pos=0.25, above] {yes}
+        (llisten.north);
+  \draw[seq] (g1) -- node[lbl, right] {no} (lskip);
+  \draw[seq] (lskip) -- (g2);
+  \draw[seq] (g2.south) -- ++(0,-0.6) -| node[lbl, pos=0.62, above] {no: next track}
+        ([xshift=5mm]llisten.south);
+  \draw[seq] (g2) -- node[lbl, above] {yes} (g3);
+  \draw[seq] (g3) -- node[lbl, above, pos=0.4] {search} (lsearch);
+  \draw[seq] (lsearch) -- (e2);
+  \draw[seq] (g3.north) |- node[lbl, pos=0.75, above] {leave} (e3.west);
+
+  % ---------------- Spotify: app lane ----------------
+  \node[startev] (ss) at (4.4,-2.85) {}; \bpmnenvelope{ss}
+  \node[lbl, below=1mm of ss] {App\\opened};
+  \node[task] (sreq) at (6.6,-2.85) {Request Home recommen\-dations};
+  \node[task] (sdisp) at (9.4,-2.85) {Display Home feed};
+  \node[interev] (ssel) at (11.0,-2.85) {}; \bpmnenvelope{ssel}
+  \node[lbl, below=1mm of ssel] {Playlist\\selected};
+  \node[task] (sstream) at (12.6,-2.85) {Stream the playlist};
+  \node[task] (srec) at (15.1,-2.85) {Record plays, skips, likes};
+
+  % ---------------- Spotify: recommendation lane ----------------
+  \node[task] (rrank) at (6.6,-5.55) {Rank candidates by long-term taste profile};
+  \node[store] (profile) at (22.1,-6.55) {Long-term taste profile};
+
+  % ---------------- Spotify: data lane ----------------
+  \node[task] (dlog) at (17.6,-8.6) {Log events to listening history};
+  \node[startev] (tref) at (20.0,-8.6) {}; \bpmnclock{tref}
+  \node[lbl, below=1mm of tref] {Periodic\\refresh};
+  \node[task] (dupd) at (22.1,-8.6) {Update long-term taste profile};
+  \node[endev] (e4) at (24.4,-8.6) {};
+  \node[lbl, below=1mm of e4] {Profile\\updated};
+
+  \draw[seq] (ss) -- (sreq);
+  \draw[seq] (sreq) -- (rrank);
+  \draw[seq] (rrank.east) -| (sdisp.south);
+  \draw[seq] (sdisp) -- (ssel);
+  \draw[seq] (ssel) -- (sstream);
+  \draw[seq] (sstream) -- (srec);
+  \draw[seq] (srec.south) |- (dlog.west);
+%   \draw[seq] (dlog) -- (tref);
+  \draw[seq] (tref) -- (dupd);
+  \draw[seq] (dupd) -- (e4);
+  \draw[assoc] (dupd) -- (profile);
+  \draw[assoc] (profile.west) -- node[lbl, above, pos=0.5] {read in the next session}
+        (6.6,-6.55) -- (rrank.south);
+
+  % ---------------- message flows ----------------
+  \draw[msg] (lopen.south) -- (ss.north);
+  \draw[msg] (sdisp.north) -- (lbrowse.south);
+  \draw[msg] ([xshift=6mm]lbrowse.south) -- ++(0,-0.8) -| (ssel.north);
+  \draw[msg] ([xshift=-5mm]sstream.north) -- ([xshift=-5mm]llisten.south);
+  \draw[msg] (lskip.south) -- (srec.north);
+
+  % ---------------- diagnosis markers ----------------
+  \node[diagmark] at ([shift={(-0.25,0.15)}]rrank.north east) {F1};
+  \node[diagmark] at ([shift={(0.3,0.15)}]rrank.north east) {F2};
+  \node[diagmark] at ([shift={(0.2,0.15)}]lskip.north east) {R1};
+  \node[diagmark] at ([shift={(0.15,0.15)}]dlog.north east) {X1};
+  \node[diagmark] at ([shift={(0.45,0.35)}]tref.north) {W1};
+\end{tikzpicture}

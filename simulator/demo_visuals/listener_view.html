@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listener view demo</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+:root{--surface-1:#f7f6f2;--surface-2:#ffffff;--bg-neutral:#efede6;--bg-accent:#e6f1fb;--text-primary:#1f1e1b;--text-secondary:#5f5e5a;--text-muted:#888780;--text-accent:#185fa5;--text-success:#3b6d11;--text-danger:#a32d2d;--text-warning:#854f0b;--border:rgba(31,30,27,.12);--border-strong:rgba(31,30,27,.22);--border-accent:#378add;--radius:8px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--surface-1:#1d1d1b;--surface-2:#262624;--bg-neutral:#30302d;--bg-accent:#0c447c;--text-primary:#f1efe8;--text-secondary:#b4b2a9;--text-muted:#888780;--text-accent:#b5d4f4;--text-success:#97c459;--text-danger:#f09595;--text-warning:#fac775;--border:rgba(241,239,232,.12);--border-strong:rgba(241,239,232,.24);--border-accent:#85b7eb}}
+:root[data-theme="dark"]{--surface-1:#1d1d1b;--surface-2:#262624;--bg-neutral:#30302d;--bg-accent:#0c447c;--text-primary:#f1efe8;--text-secondary:#b4b2a9;--text-muted:#888780;--text-accent:#b5d4f4;--text-success:#97c459;--text-danger:#f09595;--text-warning:#fac775;--border:rgba(241,239,232,.12);--border-strong:rgba(241,239,232,.24);--border-accent:#85b7eb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface-1);color:var(--text-primary);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;line-height:1.5}
+main{max-width:980px;margin:0 auto;padding:24px 16px 40px}
+h1{font-size:22px;font-weight:500;margin:0 0 4px}
+.lead{color:var(--text-secondary);margin:0 0 18px}
+button,select{font:inherit;font-size:13px;color:var(--text-primary);background:transparent;border:.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 12px;cursor:pointer}
+select{background:var(--surface-2)}
+button:hover{background:var(--bg-neutral)}
+.ph{background:var(--surface-2);border:.5px solid var(--border-strong);border-radius:24px;padding:12px 12px 14px;min-height:500px;display:flex;flex-direction:column;font-size:12px}
+.cap{font-size:14px;font-weight:500;margin:0 0 6px 4px}.cap span{font-weight:400;color:var(--text-secondary)}
+.sb{display:flex;justify-content:space-between;color:var(--text-secondary);font-size:11px;margin-bottom:8px}
+.chip{font-size:12px;padding:4px 9px;border-radius:14px}
+.chip.sel{background:var(--bg-accent);color:var(--text-accent);border-color:var(--border-accent)}
+.tr{display:flex;align-items:center;gap:8px;padding:5px 4px;border-radius:6px;transition:background .2s}
+.tr .cv{width:30px;height:30px;border-radius:4px;flex:none;display:flex;align-items:center;justify-content:center;font-size:15px;background:var(--bg-neutral);color:var(--text-secondary)}
+.tr .tt{flex:1;min-width:0}.tr .tt div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr.play{background:var(--bg-accent)}
+.tr .st{font-size:11px;min-width:54px;text-align:right}
+.res{margin-top:auto;padding:8px;border-radius:8px;background:var(--bg-neutral);font-size:12px;min-height:52px}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;color:var(--text-secondary)}
+.ctl>span:first-child{min-width:170px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:8px}
+.foot{font-size:12px;color:var(--text-muted);margin-top:14px}
+b{font-weight:500}
+</style>
+</head>
+<body>
+<main>
+<h1>Listener view: AS-IS vs TO-BE A vs TO-BE B</h1>
+<p class="lead">Illustrative mock-up for the INT3501 Group 3 project. You play the listener. Choose what you actually want and what the app can see, then press Play.</p>
+
+<div class="ctl"><span>What you actually want</span><span id="want"></span></div>
+<div class="ctl"><span>What the app can see</span><select id="scn">
+<option value="0">Weekday 08:05 · headphones · moving</option>
+<option value="1">Weekday 14:00 · laptop · office wifi</option>
+<option value="2">18:30 · phone · gym wifi</option>
+<option value="3">22:10 · speaker · home</option></select></div>
+<div class="ctl"><span></span><button id="playall"><i class="ti ti-player-play" aria-hidden="true"></i> Play all three</button><button id="luck"><i class="ti ti-dice-3" aria-hidden="true"></i> New listener luck</button></div>
+
+<div class="grid" id="phones"></div>
+
+<p class="foot">Illustrative mock-up: invented app, invented track names, not Spotify's interface. Behaviour follows the simulator's assumptions: a track that fits your context is kept with probability 0.85, one that does not with 0.56 (calibrated value from <code>results/run_info.json</code>). Three early skips in a row send you to manual search (about 30 s). Opening the app takes 8 s and declaring 4 s. Feed noise (tracks from a shared account) is 10%, halved when the feed is aimed at a context; 80% of an aimed feed matches the target. The same random luck applies to all three phones (common random numbers). Single sessions are <b>simulated</b> and vary by chance; the report's numbers come from <code>run_all.py</code>, not from this page.</p>
+</main>
+<script>
+const CX=['Focus','Workout','Commute','Chill'],ICON=['ti-brain','ti-barbell','ti-bus','ti-armchair'];
+const INFER=[2,0,1,3],CLK=['08:05','14:00','18:30','22:10'],GREET=['morning','afternoon','evening','evening'];
+const NAMES={0:['Deep work loops','Quiet keys','Desk lo-fi','Study rain','Ambient code','No-lyrics piano'],1:['Sprint 160 bpm','Gym pulse','Power run','Heavy sets','Cardio burn','Last rep'],2:['Morning drive','Metro mix','City rider','Window seat','Rush hour pop','On the way'],3:['Sunset sofa','Slow tea','Rainy window','Late night jazz','Soft soul','Wind down'],4:['Kids sing-along','Baby lullabies','Cartoon hits']};
+const MIX=[.3,.15,.25,.3],P_HIT=.85,P_MISS=.56,NOISE=.10,NOISE_FILTER=.5,PRECISION=.8,PATIENCE=3,OPEN_S=8,DECL_S=4,SEARCH_S=30;
+let want=0,scn=0,seed=11,declA=null;
+const $=id=>document.getElementById(id);
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function slots(){const r=rng(seed);return Array.from({length:6},()=>({no:r(),pr:r(),tg:r(),ac:r(),sk:r(),nm:r()}))}
+function pick(u){let c=0;for(let i=0;i<4;i++){c+=MIX[i];if(u<c)return i}return 3}
+function feed(target){return slots().map(x=>{const nz=target>=0?NOISE*(1-NOISE_FILTER):NOISE;let tag;
+  if(x.no<nz)tag=4;else tag=(target>=0&&x.pr<PRECISION)?target:pick(x.tg);
+  const list=NAMES[tag];return{tag,name:list[Math.floor(x.nm*list.length)],ac:x.ac,sk:x.sk}})}
+function sub(tag){return tag===4?'From shared profile':CX[tag]+' mix'}
+function skipSeconds(u){return u<.69?5*u/.69:5+25*(u-.69)/.31}
+function phoneHTML(id,title,subt){return `<div><div class="cap">${title} <span>${subt}</span></div><div class="ph"><div class="sb"><span id="clk${id}"></span><span><i class="ti ti-wifi" aria-hidden="true"></i> <i class="ti ti-battery-3" aria-hidden="true"></i></span></div>
+<div id="gr${id}" style="font-size:15px;font-weight:500;margin-bottom:8px"></div><div id="ctx${id}"></div><div id="fh${id}" style="font-weight:500;margin:8px 0 4px"></div><div id="list${id}"></div>
+<button style="margin:8px 0;align-self:flex-start" onclick="play('${id}')"><i class="ti ti-player-play" aria-hidden="true"></i> Play</button><div class="res" id="res${id}">Press Play to start listening.</div></div></div>`}
+$('phones').innerHTML=phoneHTML('S','AS-IS','today')+phoneHTML('A','TO-BE A','you declare')+phoneHTML('B','TO-BE B','app infers');
+$('want').innerHTML=CX.map((c,i)=>`<button class="chip${i===0?' sel':''}" data-w="${i}"><i class="ti ${ICON[i]}" aria-hidden="true"></i> ${c}</button>`).join(' ');
+document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{want=+b.dataset.w;document.querySelectorAll('[data-w]').forEach(x=>x.classList.toggle('sel',x===b));render()});
+$('scn').onchange=e=>{scn=+e.target.value;render()};
+$('luck').onclick=()=>{seed=Math.floor(Math.random()*1e9);render()};
+$('playall').onclick=()=>['S','A','B'].forEach(play);
+function target(id){return id==='S'?-1:id==='A'?(declA===null?-1:declA):INFER[scn]}
+function decA(i){declA=i;render()}
+const feeds={},timers={};
+function render(){['S','A','B'].forEach(id=>{clearTimeout(timers[id]);
+  $('clk'+id).textContent=CLK[scn];$('gr'+id).textContent='Good '+GREET[scn];
+  const t=target(id),c=$('ctx'+id);
+  if(id==='S')c.innerHTML='<div style="color:var(--text-secondary)">Recommendations from your whole listening history.</div>';
+  if(id==='A')c.innerHTML=`<div style="color:var(--text-secondary);margin-bottom:5px">What are you up to right now?</div><div style="display:flex;flex-wrap:wrap;gap:4px">${CX.map((x,i)=>`<button class="chip${declA===i?' sel':''}" onclick="decA(${i})"><i class="ti ${ICON[i]}" aria-hidden="true"></i> ${x}</button>`).join('')}<button class="chip${declA===null?' sel':''}" onclick="decA(null)">Not now</button></div>`;
+  if(id==='B')c.innerHTML=`<div style="display:flex;gap:6px;align-items:flex-start;background:var(--bg-neutral);border-radius:8px;padding:6px 8px"><i class="ti ${ICON[t]}" aria-hidden="true" style="font-size:16px;margin-top:1px"></i><div>Looks like <b>${CX[t]}</b> time<div style="color:var(--text-secondary);font-size:11px">Guessed from time and device</div></div></div>`;
+  $('fh'+id).textContent=t<0?'Made for you':'For your '+CX[t];
+  const f=feed(t);feeds[id]=f;
+  $('list'+id).innerHTML=f.map((x,j)=>`<div class="tr" id="r${id}${j}"><div class="cv"><i class="ti ${x.tag===4?'ti-mood-kid':ICON[x.tag]}" aria-hidden="true"></i></div><div class="tt"><div>${x.name}</div><div style="color:var(--text-secondary);font-size:11px">${sub(x.tag)}</div></div><div class="st" id="s${id}${j}"></div></div>`).join('');
+  $('res'+id).textContent='Press Play to start listening.'})}
+function play(id){clearTimeout(timers[id]);const f=feeds[id],decl=(id==='A'&&declA!==null)?DECL_S:0;let t=OPEN_S+decl,j=0,run=0,skips=0;
+  const res=$('res'+id);f.forEach((_,k)=>{$('r'+id+k).classList.remove('play');$('s'+id+k).textContent=''});
+  res.innerHTML=`Opened app ${OPEN_S} s${decl?` + declared ${decl} s`:''}…`;
+  const step=()=>{if(j>0)$('r'+id+(j-1)).classList.remove('play');
+    if(j>=f.length){res.innerHTML=`Feed ran out after ${skips} skips. <b>${Math.round(t)} s</b>, still nothing kept.`;return}
+    const x=f[j],row=$('r'+id+j),st=$('s'+id+j);row.classList.add('play');
+    const fits=x.tag===want,kept=x.ac<(fits?P_HIT:P_MISS);
+    if(kept){st.innerHTML='<span style="color:var(--text-success)"><i class="ti ti-check" aria-hidden="true"></i> kept</span>';
+      res.innerHTML=`<span style="color:var(--text-success)"><i class="ti ti-circle-check" aria-hidden="true"></i></span> Found music in <b>${Math.round(t)} s</b> with ${skips} early skip${skips===1?'':'s'}.${fits?'':" (Kept a track that doesn't fit; that happens 56% of the time.)"}`;return}
+    const sec=skipSeconds(x.sk);t+=sec;skips++;run++;
+    st.innerHTML=`<span style="color:var(--text-danger)"><i class="ti ti-player-skip-forward" aria-hidden="true"></i> skip ${Math.round(sec)} s</span>`;
+    res.innerHTML=`${skips} early skip${skips>1?'s':''} · ${Math.round(t)} s`;
+    if(run>=PATIENCE){t+=SEARCH_S;timers[id]=setTimeout(()=>{row.classList.remove('play');res.innerHTML=`<span style="color:var(--text-warning)"><i class="ti ti-search" aria-hidden="true"></i></span> ${PATIENCE} skips in a row. You give up on the feed and search manually: about <b>${Math.round(t)} s</b> in total.`},700);return}
+    j++;timers[id]=setTimeout(step,750)};
+  timers[id]=setTimeout(step,500)}
+render();
+</script>
+</body>
+</html>

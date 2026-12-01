@@ -1,0 +1,449 @@
+\chapter{FOCUSED ANALYSIS BY SIMULATION}
+\label{ch:quant}
+
+This chapter evaluates the improvement hypothesis of
+Section~\ref{sec:tobe}. The group has no access to Spotify's
+logs and did not run a user study, so the evaluation is a
+discrete-event simulation of listening sessions.
+
+
+%---------------------------------------------------------------------
+\section{Decision Question and Alternatives}
+\label{sec:alternatives}
+%---------------------------------------------------------------------
+
+The decision variable is how the service obtains the
+listener's current context. Four alternatives are compared under
+identical conditions (Table~\ref{tab:alternatives}). TO-BE~A is the
+group's proposal. TO-BE~B is included as a second alternative
+because it addresses the same failure without asking the listener
+for anything, which makes the cost of declaring visible. TO-BE~C is a variant of TO-BE~A
+in which the listener may tap a second tag, to test whether a richer
+declaration helps.
+
+\begin{table}[H]
+    \centering
+    \caption{Alternatives compared}
+    \label{tab:alternatives}
+    \small
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\linewidth}{|>{\bfseries\RaggedRight\arraybackslash}p{0.17\linewidth} | >{\RaggedRight\arraybackslash}X |>{\RaggedRight\arraybackslash}X |}
+        \hline
+        Alternative & \textbf{How context is obtained} & \textbf{Parameters} \\
+        \hline
+        AS-IS &
+        Not obtained. Tracks come from a long-term profile that
+        mixes all contexts and contains some noise. &
+        Profile noise $\eta$ \\
+        \hline
+        TO-BE A (declared) &
+        The listener may tap a context tag (Focus, Workout, Commute,
+        Chill) before the feed is served. Sessions without a
+        declaration behave as AS-IS. &
+        Adoption rate, mis-declaration rate, declaration time \\
+        \hline
+        TO-BE B (inferred) &
+        The service guesses the context from passive signals such
+        as time of day and device, similar in spirit to
+        daylist~\cite{spotify2024daylist}. No listener effort. &
+        Inference accuracy $\alpha$ \\
+        \hline
+        TO-BE C (mixed) &
+        The listener may tap a main tag and a second tag; the list mixes
+        both. Sessions without a declaration behave as AS-IS. &
+        As TO-BE~A, plus the weight of the main tag (0.6) and a second tap (6~s in total) \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+%---------------------------------------------------------------------
+\section{Metrics}
+\label{sec:metrics}
+%---------------------------------------------------------------------
+
+Table~\ref{tab:metrics} defines the metrics. The same set is
+computed for every alternative. A track is \emph{accepted} (kept)
+when it is played for at least 30 seconds, and \emph{skipped early}
+otherwise.
+
+\begin{table}[H]
+    \centering
+    \caption{Metric definitions}
+    \label{tab:metrics}
+    \small
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\linewidth}{|>{\RaggedRight\arraybackslash}p{0.26\linewidth}| p{0.11\linewidth} X|}
+        \hline
+        \textbf{Metric} & \textbf{Unit} & \textbf{Formula} \\
+        \hline
+        Early-skip rate & \% &
+        tracks skipped before 30 s / tracks started $\times$ 100 \\
+        \hline
+        Time to first accepted track (TTFA) & s &
+        start time of the first accepted track $-$ time the
+        application was opened; mean and 90th percentile over
+        sessions that have an accepted track \\
+        \hline
+        Manual-search rate & \% sessions &
+        sessions with at least one fallback to search / sessions $\times$ 100 \\
+        \hline
+        Abandon rate & \% sessions &
+        sessions with no accepted track / sessions $\times$ 100 \\
+        \hline
+        Declaration overhead & s / session &
+        total declaration time / sessions (TO-BE A only) \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+TTFA includes the time to open the application, the declaration
+time, the time spent on skipped tracks, and the search time. It is
+conditional on the session having an accepted track, so it is read
+together with the abandon rate.
+
+%---------------------------------------------------------------------
+\section{Simulation Model}
+\label{sec:model}
+%---------------------------------------------------------------------
+
+One simulated session follows the steps of the process in
+Chapter~\ref{ch:process}:
+
+\begin{enumerate}[nosep]
+    \item A listening need arises with a hidden context $c$, drawn
+    from the context mix $\pi$.
+    \item The listener opens the application and scans Home.
+    \item TO-BE A only: with probability equal to the
+    adoption rate, the listener declares a context, which costs the
+    declaration time. With probability equal to the mis-declaration
+    rate, the declared context is wrong.
+    \item The service serves tracks one at a time. A track
+    \emph{fits} when its context tag equals $c$.
+    \item The listener accepts a track with probability
+    $p_{\text{hit}}$ if it fits and $p_{\text{miss}}$ otherwise.
+    A track that is not accepted is an early skip.
+    \item After $K$ early skips in a row the listener leaves the
+    feed: a share abandons the session, and the others search
+    manually.
+    \item The session ends after $L$ tracks have been started.
+\end{enumerate}
+
+The alternatives differ only in step 4. With no context, a feed
+slot is noise with probability $\eta$; otherwise its tag is drawn
+from the long-term profile, so it fits with probability $\pi_c$.
+When the list is targeted at a context $t$ (declared or inferred),
+part of the noise is filtered out, leaving $\eta'$, and the track is
+tagged $t$ with probability $\varphi$ (targeting precision). The
+probability that a served track is accepted is therefore
+\begin{equation}
+    P(\text{accept} \mid c)
+    = \eta'\, p_{\text{miss}}
+    + (1-\eta')\bigl[f_c\, p_{\text{hit}} + (1-f_c)\, p_{\text{miss}}\bigr],
+    \label{eq:accept}
+\end{equation}
+where the fit share is $f_c = \pi_c$ without targeting and
+$f_c = \varphi\,\mathbf{1}[t=c] + (1-\varphi)\,\pi_c$ with targeting.
+
+\textbf{The benefit of knowing the context is an input, not a
+result.} It enters only through $p_{\text{hit}} - p_{\text{miss}}$,
+$\varphi$, and the noise filter. All three are varied in
+Section~\ref{sec:sensitivity}.
+
+The model is implemented in Python with SimPy~\cite{simpy}. Each
+configuration is run for 30 replications with fixed seeds; the main
+comparison uses 5{,}000 sessions per replication. Reported values
+are means over replications with a $t$-based 95\% confidence
+interval (CI). All random draws of a replication are shared by the
+three alternatives (common random numbers), so differences between
+alternatives are analysed as paired differences by seed. One
+command regenerates every table and figure
+(Appendix~\ref{app:repro}).
+
+%---------------------------------------------------------------------
+\section{Data and Assumptions}
+\label{sec:assumptions}
+%---------------------------------------------------------------------
+
+Only three inputs come from published sources: the distribution of
+skip times and the share of plays skipped within 30 seconds
+(35.05\%), both from Lamere~\cite{lamere2014skip}, and the session
+length of 10 to 20 tracks, from Brost et al.~\cite{brost2019mssd}.
+Every other parameter is a modelling assumption, and the ones that
+matter for the decision are varied in Section~\ref{sec:sensitivity}:
+the size of the context benefit ($p_{\text{hit}}=0.85$), adoption of
+declaring (0.40), mis-declaration (0.10), declaration time (4~s; 6~s for the two taps of TO-BE~C), the
+weight of the main tag in a TO-BE~C mix (0.6),
+inference accuracy (0.60), profile noise (0.10), patience ($K=3$),
+and the context mix. Table~\ref{tab:assumptions} in
+Appendix~\ref{app:repro} lists all parameters with their source.
+
+
+
+\paragraph{Calibration.}
+The value of $p_{\text{miss}}$ is not chosen freely. It is solved by
+bisection so that the simulated AS-IS early-skip rate equals 35.05\%,
+the share of plays skipped within the first 30 seconds reported by
+Lamere~\cite{lamere2014skip}. This anchors the baseline to a
+published figure; it does not validate the behaviour of the TO-BE
+alternatives.
+
+%---------------------------------------------------------------------
+\section{Verification Against Closed Forms}
+\label{sec:verification}
+%---------------------------------------------------------------------
+
+Before the model is used, a simplified case is checked against exact
+formulas. If every track is accepted with the same probability $p$,
+the number of early skips before the first accepted track is
+geometric, so
+\begin{align}
+    E[\text{skips before first accept}] &= \frac{1-p}{p}, \\
+    P(K \text{ skips in a row first}) &= (1-p)^K, \\
+    E[\text{skips before accept or patience break}] &= \frac{(1-p)\bigl(1-(1-p)^K\bigr)}{p}.
+\end{align}
+For the full model, the probability that the first served track is
+accepted follows from Equation~\eqref{eq:accept}, averaged over
+contexts.
+
+Table~\ref{tab:verification} in Appendix~\ref{app:repro} shows a selection of the 24 checks.
+In the reported run, 23 of the 24 closed-form values lie inside the
+simulation's 95\% CI; one check falls just outside (fourth row of the
+table, absolute error 0.006). A second, larger run with different
+seeds (60 replications of 8{,}000 sessions) put 21 of 24 inside. Its
+three misses were other checks than the first run's miss, each with a
+relative error below 0.6\%, and the sign of the errors changed
+between runs. This pattern points to random variation rather than a
+systematic error in the model: with 24 checks at the 95\% level, three
+or more misses occur by chance about 12\% of the time.
+
+
+
+%---------------------------------------------------------------------
+\section{Results: AS-IS Against TO-BE}
+\label{sec:results}
+%---------------------------------------------------------------------
+
+Table~\ref{tab:comparison} compares the four alternatives at the
+default parameters (as a chart: Figure~\ref{fig:sim_comparison} in
+Appendix~\ref{app:repro}).
+
+\begin{table}[H]
+    \centering
+    \caption{AS-IS against TO-BE at the default parameters (mean and 95\% CI).
+    Both alternatives reduce early skips and manual searches; declaring
+    delays the first accepted track, while inferring does not. Mixing two tags (TO-BE~C) helps less
+    than a single tag and is the slowest. Simulated data.}
+    \label{tab:comparison}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabularx}{\linewidth}{>{\RaggedRight\arraybackslash}X| c| c c c}
+        \toprule
+        \textbf{Metric} & \textbf{AS-IS} &
+        \textbf{TO-BE A (declared)} & \textbf{TO-BE B (inferred)} &
+        \textbf{TO-BE C (mixed)} \\
+        \midrule
+
+        Early-skip rate (\%) & 35.00 [34.93, 35.07] & 29.70 [29.64, 29.76] & 27.41 [27.31, 27.51] & 32.74 [32.68, 32.80] \\
+
+        TTFA, mean (s) & 14.12 [14.04, 14.20] & 14.91 [14.83, 14.99] & 13.10 [13.02, 13.18] & 16.10 [16.02, 16.18] \\
+        
+        TTFA, 90th percentile (s) & 31.60 [31.36, 31.84] & 31.49 [31.28, 31.70] & 29.50 [29.27, 29.73] & 33.30 [33.08, 33.52] \\
+        
+        Manual-search rate (\% sessions) & 26.55 [26.33, 26.78] & 19.59 [19.36, 19.82] & 17.62 [17.42, 17.83] & 22.72 [22.49, 22.95] \\
+        
+        Abandon rate (\% sessions) & 2.19 [2.13, 2.24] & 1.59 [1.54, 1.65] & 1.52 [1.46, 1.57] & 1.84 [1.78, 1.90] \\
+        
+        Declaration overhead (s/session) & 0 & 1.60 & 0 & 2.40 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+
+
+The paired differences against AS-IS all have 95\% CIs that exclude
+zero.
+
+\begin{itemize}[nosep]
+    \item \textbf{TO-BE A (declared)} lowers the early-skip rate by
+    5.3 percentage points ($-15\%$) and the manual-search rate by
+    7.0 points ($-26\%$). The abandon rate falls by 0.6 points.
+    \item \textbf{TO-BE A is slower to the first accepted track}: the
+    mean TTFA rises by 0.8 s. At the default values the 4-second
+    declaration costs more time than the skips it avoids.
+    \item \textbf{TO-BE B (inferred)} lowers early skips by 7.6
+    points and manual search by 8.9 points, and shortens the mean
+    TTFA by 1.0 s, because it has no declaration step.
+    \item \textbf{TO-BE C (mixed)} lowers early skips by 2.3 points and
+    manual search by 3.8 points, less than TO-BE~A, and is the slowest
+    to the first accepted track: when a session has one context, a
+    second tag only dilutes the list and adds a tap.
+\end{itemize}
+
+At the default parameters TO-BE B is better than TO-BE A, and
+TO-BE~A is better than TO-BE~C, on every metric. The ranking of A and B
+depends on two assumed values, the adoption rate of declaring (0.40)
+and the accuracy of inference (0.60), which the next section varies.
+
+\paragraph{Why TO-BE~C cannot win in this model.} The result for
+TO-BE~C follows from how the simulator represents the listener, not
+from evidence about listeners. Every simulated session has exactly one
+hidden context, so a track either fits it or does not. The second tag
+of TO-BE~C is one of the three other contexts, so the tracks it brings
+in never fit: at the default weight of 0.6, it replaces 40\% of a
+targeted list with tracks that do not fit, and it adds a second tap
+(6~s instead of 4~s). In this model TO-BE~C is therefore a diluted
+TO-BE~A by construction, for any adoption or mis-declaration rate. A
+listener whose need is really a mix, for example Focus and Chill,
+cannot be represented here. The group did not extend the simulator for
+this case, because Chapter~\ref{ch:neural} tests mixed tags with a
+listener whose need is learned from real sessions and can be a blend;
+there, too, TO-BE~C performs like TO-BE~A.
+
+%---------------------------------------------------------------------
+\section{Sensitivity and Break-Even Conditions}
+\label{sec:sensitivity}
+%---------------------------------------------------------------------
+
+Each parameter was varied one at a time around its default
+(Appendix~\ref{app:sensitivity}), and adoption and inference
+accuracy were varied together (Figure~\ref{fig:sim_heatmap}).
+Table~\ref{tab:breakeven} gives the conditions at which the
+ranking changes.
+
+A second tag does not protect against a wrong main tag: when the
+mis-declaration rate is varied from 0 to 0.6, TO-BE~C stays behind
+TO-BE~A on early skips throughout, although the gap narrows.
+
+\begin{table}[H]
+    \centering
+    \caption{Conditions under which the ranking of the alternatives changes, each
+    parameter varied alone. Declaring beats inferring only with high
+    adoption or unreliable inference, and is faster than AS-IS only if
+    it takes under about two seconds. Simulated data.}
+    \label{tab:breakeven}
+    \small
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\linewidth}{|>{\RaggedRight\arraybackslash}p{0.25\linewidth}| >{\RaggedRight\arraybackslash}X|}
+        \hline
+        \textbf{Parameter varied} & \textbf{Finding} \\
+        \hline
+        Declaration time &
+        TO-BE A is faster than AS-IS on mean TTFA only if declaring
+        takes less than about 2.0 s. Early skips and manual search
+        improve at any declaration time. \\
+        \hline
+        Adoption rate &
+        Against AS-IS, TO-BE A reduces early skips and manual search
+        at any adoption above zero ($-12.8$ and $-17.5$ points at
+        full adoption). Against TO-BE B, TO-BE A wins on early skips
+        above about 0.58 adoption and on manual search above about
+        0.50. \\
+        \hline
+        Inference accuracy &
+        With adoption at 0.40, TO-BE B beats TO-BE A on early skips
+        once its accuracy exceeds about 0.47, and on manual search
+        above about 0.54. \\
+        \hline
+        Mis-declaration rate &
+        The gain of TO-BE A over AS-IS on early skips shrinks from
+        $-6.0$ points (no errors) to $-1.5$ points (60\% errors),
+        but does not reverse. \\
+        \hline
+        Profile noise $\eta$ &
+        From 0 to 0.4 the gain of TO-BE A on early skips shrinks
+        from $-5.5$ to $-4.7$ points. Noise has a small effect. \\
+        \hline
+        Context mix &
+        When one context accounts for 85\% of sessions, the long-term
+        profile is already mostly right: the gain of TO-BE A falls
+        to $-1.8$ points, and TO-BE B at 60\% accuracy becomes
+        worse than AS-IS ($+1.1$ points). \\
+        \hline
+        Size of the context benefit $p_{\text{hit}}$ &
+        With the AS-IS baseline held at 35.05\%, the gain of TO-BE A
+        on early skips ranges from $-1.5$ points
+        ($p_{\text{hit}}=0.70$) to $-8.2$ points
+        ($p_{\text{hit}}=0.95$). \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.62\linewidth]{figures/sim/sim_heatmap_A_vs_B_early_skip.png}
+    \caption{Early-skip rate of TO-BE A minus TO-BE B over adoption rate and
+    inference accuracy (blue: declaring is better). Declaring wins only
+    where adoption is high or inference is inaccurate. Simulated data.}
+    \label{fig:sim_heatmap}
+\end{figure}
+
+%---------------------------------------------------------------------
+\section{Interpretation and Trade-Offs}
+\label{sec:tradeoffs}
+%---------------------------------------------------------------------
+
+Within the model, giving the service the listener's current context
+reduces rework (early skips and manual search) under every
+condition tested except a single dominant context with inaccurate
+inference. This supports the diagnosis that the missing context
+input (F2) is a cause of the rework observed in the process.
+
+The two ways of obtaining the context trade off differently:
+
+\begin{itemize}[nosep]
+    \item \textbf{Declaring (TO-BE A)} costs the listener time and
+    only helps the sessions in which the listener declares. It is
+    the better option when adoption is high (above roughly 0.5--0.6)
+    or when the context cannot be inferred reliably (accuracy below
+    roughly 0.5). It keeps the listener in control and needs no
+    additional passive data.
+    \item \textbf{Inferring (TO-BE B)} costs the listener nothing
+    and applies to every session, but its accuracy is unknown, it
+    relies on passive signals that raise privacy questions, and it
+    can make the service worse than AS-IS when it is wrong for a
+    listener with one dominant context.
+\end{itemize}
+
+For the proposal of this report, the results translate into two
+design conditions for the declaration step: it must take about two
+seconds or less (one tap on a visible tag, not a form), and it
+must be designed for high adoption, for example by remembering the
+last choice. If these conditions cannot be met, the simulation
+indicates that inferring the context is the stronger alternative.
+
+%---------------------------------------------------------------------
+\section{Limits}
+\label{sec:limits}
+%---------------------------------------------------------------------
+
+\begin{itemize}[nosep]
+    \item \textbf{No real data.} All behavioural parameters except
+    the skip-time distribution, the calibration target, and the
+    session-length bounds are assumptions. The results are
+    conditional on them and cannot be generalised to Spotify
+    listeners without measurement.
+    \item \textbf{The size of the effect is assumed.} The gain
+    depends directly on $p_{\text{hit}} - p_{\text{miss}}$, which
+    has not been measured. The simulation establishes conditions and
+    directions, not magnitudes.
+    \item \textbf{Calibration source.} The 35.05\% target comes from
+    a 2014 blog post by a Spotify employee~\cite{lamere2014skip}. It
+    is not peer reviewed and covers all plays, not only
+    recommendation sessions. Brost et al.~\cite{brost2019mssd}
+    report a non-skip rate of 34--35\% under a skip threshold that
+    is not defined in seconds; read literally this implies far more
+    skips, so it was not used for calibration.
+    \item \textbf{Stylised listener.} Acceptance depends only on
+    whether a track fits the context. Taste, novelty, fatigue, and
+    learning across sessions are not modelled, and each session has
+    exactly one of four contexts, which is also why a second tag
+    (TO-BE~C) can only dilute the list. The specificity failure F1 (a
+    niche need that no tag names) is not represented.
+    Chapter~\ref{ch:neural} tests the proposal with a user model
+    trained on real Spotify listening sessions.
+    \item \textbf{Costs not modelled.} The only cost of declaring is
+    time. Annoyance, privacy cost of inference, and the cost to
+    Spotify of building either mechanism are outside the model.
+    \item \textbf{No claim about Spotify's internals.} ``A long-term
+    profile that mixes all contexts'' is a modelling assumption.
+\end{itemize}

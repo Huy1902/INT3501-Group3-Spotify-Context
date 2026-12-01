@@ -1,0 +1,259 @@
+\chapter{SERVICE PROCESS ANALYSIS}
+\label{ch:process}
+
+This chapter models the current process in BPMN, diagnoses it, and
+proposes a TO-BE. Spotify's internal processes are proprietary. The Spotify pool in
+this chapter describes a \emph{conceptual} process inferred from the
+publicly visible behaviour of the application and from Spotify's
+public product announcements. It is a modelling assumption, not a
+claim about Spotify's actual implementation.
+
+%---------------------------------------------------------------------
+\section{Process Scope}
+\label{sec:process_scope}
+%---------------------------------------------------------------------
+
+The analysed process is \textbf{``finding music that fits the
+current moment through personalized recommendations''}.
+Table~\ref{tab:process_scope} details its scope. The group's
+customer journey map and service blueprints of the same process are
+in Appendix~\ref{app:process}.
+
+\begin{table}[H]
+    \centering
+    \caption{Scope of the analysed process}
+    \label{tab:process_scope}
+    \small
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabularx}{\linewidth}{>{\bfseries}p{0.2\linewidth} X}
+        \toprule
+        Customer &
+        A listener (new or regular) who relies on personalized
+        surfaces such as the Home feed, Daily Mix, daylist, and
+        Discover Weekly instead of searching for specific songs. \\
+        \midrule
+        Trigger &
+        The listener wants music for a specific context (studying,
+        exercising, commuting, relaxing) and opens the application. \\
+        \midrule
+        Outcome &
+        \emph{Desired:} the listener plays recommended music that fits
+        the context and keeps listening.
+        \emph{Failure:} the listener skips repeatedly, searches
+        manually, or leaves the session. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\paragraph{Existing context features.}
+Spotify already offers some context-related features, and the AS-IS
+process must be read against them. \emph{daylist} is a playlist that
+updates several times a day and is available globally to Free and
+Premium users~\cite{spotify2024daylist}; the listener does not state
+a need. \emph{DJ} requests and \emph{Prompted Playlists}
+let a listener describe a mood or activity in words, but the
+announcement lists them for Premium users in a few English-language
+markets only~\cite{spotify2026discovery}. Since October 2025,
+listeners can exclude individual tracks from their taste
+profile~\cite{spotify2025exclude}. Availability in Vietnam was not
+verified by the group beyond what these sources state. The AS-IS
+process below is the Home feed as used by a listener without the
+market-limited features.
+
+%---------------------------------------------------------------------
+\section{BPMN AS-IS}
+\label{sec:bpmn_asis}
+%---------------------------------------------------------------------
+
+Figure~\ref{fig:bpmn_asis} models the process in BPMN
+2.0~\cite{omg2011bpmn}. There are two pools, because the listener
+and Spotify are separate participants: they exchange only messages
+(dashed lines), and sequence flows (solid lines) stay inside each
+pool. The Spotify pool has three lanes for the app (frontstage), the
+recommendation service, and data and profile management.
+
+\begin{sidewaysfigure}
+    \centering
+    \resizebox{\linewidth}{!}{\input{figures/bpmn_asis.tex}}
+    \caption{BPMN AS-IS of finding music through personalized
+    recommendations. Solid arrows: sequence flow; dashed arrows:
+    message flow; dotted arrows: data association. Red markers: F =
+    failure point, R = rework, W = waiting point, X = exception
+    (Section~\ref{sec:diagnosis}).}
+    \label{fig:bpmn_asis}
+\end{sidewaysfigure}
+
+\paragraph{Main path.} The listener opens the app (start event:
+\emph{need to listen in a context}). The opening is a message to
+Spotify, which requests recommendations; the recommendation lane
+ranks candidates by the long-term taste profile; the app displays
+the Home feed. The listener browses and selects a playlist, and
+Spotify streams it. If a track fits, the listener keeps listening
+(end event \emph{music fits the moment}).
+
+\paragraph{Decision points and loop.} After each track the listener
+decides whether it fits (exclusive gateway). If not, the track is
+skipped, and the skip is sent to Spotify, which records it. The
+listener tries the next track until $K$ tracks in a row have been
+skipped; then a second gateway separates two outcomes: searching
+manually (end event \emph{need met by manual search}) or leaving
+(end event \emph{session abandoned}).
+
+\paragraph{Handoffs and waiting.} Plays and skips are handed from the
+app to the data lane, logged, and used to update the long-term
+taste profile only after a periodic refresh (timer event). Some
+surfaces refresh on a fixed cycle: Discover Weekly, for example,
+updates every Monday~\cite{spotify2025dw10}. The updated profile is
+read by the ranking task in the \emph{next} session.
+
+%---------------------------------------------------------------------
+\section{Diagnosis}
+\label{sec:diagnosis}
+%---------------------------------------------------------------------
+
+Table~\ref{tab:diagnosis} lists the problems marked on
+Figure~\ref{fig:bpmn_asis}, where each appears, and the evidence for
+it. The evidence is of three kinds: the structure of the process
+itself, published figures, and Spotify's own announcements. None of
+it is a measurement by the group.
+
+\begin{table}[H]
+    \centering
+    \caption{Diagnosed problems and their evidence}
+    \label{tab:diagnosis}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabularx}{\linewidth}{>{\RaggedRight\arraybackslash}p{0.15\linewidth} >{\RaggedRight\arraybackslash}p{0.17\linewidth} >{\RaggedRight\arraybackslash}X >{\RaggedRight\arraybackslash}p{0.2\linewidth}}
+        \toprule
+        \textbf{Problem} & \textbf{Where (BPMN)} & \textbf{Evidence} & \textbf{Effect} \\
+        \midrule
+        \textbf{F2} No channel for the current need &
+        Between \emph{Open the app} and \emph{Rank candidates} &
+        Process structure: no message flow carries the listener's
+        current need, and ranking reads only the long-term profile.
+        The features that accept a stated need are limited to
+        Premium users in a few markets~\cite{spotify2026discovery}. &
+        Root cause of mismatches for a listener whose context
+        differs from the usual one \\
+        \midrule
+        \textbf{F1} Specificity mismatch &
+        Output of \emph{Rank candidates} &
+        Illustrative observation by group members: a request for
+        ``JRPG epic soundtracks'' is met with ``Japanese hits''.
+        Not quantified. &
+        A playlist that is roughly right but does not fit \\
+        \midrule
+        \textbf{R1} Rework by the listener &
+        Skip loop and fallback to search &
+        In Spotify data reported by Lamere~\cite{lamere2014skip},
+        24.1\% of plays are skipped within 5 s and 35.1\% within
+        30 s: early skipping is a large share of all interactions. &
+        Time and effort that the service is meant to save \\
+        \midrule
+        \textbf{W1} Waiting for refresh &
+        Timer event before \emph{Update taste profile} &
+        Surfaces such as Discover Weekly refresh on a fixed weekly
+        cycle~\cite{spotify2025dw10}. &
+        A correction helps only a later session \\
+        \midrule
+        \textbf{X1} Noisy or missing inputs &
+        \emph{Log events} (data lane) &
+        Spotify introduced an option to exclude tracks such as sleep
+        sounds or a child's songs from the taste
+        profile~\cite{spotify2025exclude}, which shows that the
+        provider recognises the problem. &
+        Profile does not represent the listener \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\paragraph{Why F2 is the problem analysed.} The problems are linked:
+because the current need never enters the process (F2), the ranking
+can only offer what usually fits (F1), and the listener corrects the
+service by skipping and searching (R1). Corrections reach the
+profile late (W1) and cannot fix a context that changes from session
+to session. X1 is real but already addressed in part by Spotify's
+exclusion control~\cite{spotify2025exclude}, and F1 requires
+free-text generation that exists only in limited markets. F2 is the
+structural gap that no feature available to all listeners closes,
+so it is the problem analysed in Chapter~\ref{ch:quant}, where the
+effect of the missing context and of profile noise are compared
+under stated assumptions. In terms of the Resource--Value Map
+(Figure~\ref{fig:spotify_rvm}), all five problems share one cause:
+\emph{Context} affects value, but no resource carries it into the
+service activities (Table~\ref{tab:rvm_link} in
+Appendix~\ref{app:process}).
+
+
+%---------------------------------------------------------------------
+\section{TO-BE Proposal}
+\label{sec:tobe}
+%---------------------------------------------------------------------
+
+\begin{quote}
+\textit{Hypothesis: if the listener can declare the current context
+with one tap (Focus, Workout, Commute, Chill), then early skips and
+fallbacks to manual search after opening the Home feed will
+decrease.}
+\end{quote}
+
+\paragraph{Design.} A row of four context tags appears at the top of
+Home. Tapping one is optional; the last choice is pre-selected so
+that a returning listener does not have to tap again. When a tag is
+tapped, Spotify re-ranks the candidates by the declared context and
+refreshes Home. Figure~\ref{fig:bpmn_tobe} shows the complete
+process, from the optional context declaration through the listening loop
+and profile feedback. The listener can keep a track, skip to the next
+track, search manually, or end the session. Table~\ref{tab:tobe_changes}
+lists the changes.
+
+\begin{sidewaysfigure}
+    \centering
+    \resizebox{\linewidth}{!}{\input{figures/bpmn_tobe.tex}}
+    \caption{Complete BPMN TO-BE: optional context declaration, playlist selection,
+    listening and skipping loop, and profile feedback. Green elements are
+    new or changed; the Spotify lanes show a conceptual process.}
+    \label{fig:bpmn_tobe}
+\end{sidewaysfigure}
+
+\begin{table}[H]
+    \centering
+    \caption{Changes from AS-IS to TO-BE}
+    \label{tab:tobe_changes}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabularx}{\linewidth}{>{\RaggedRight\arraybackslash}p{0.14\linewidth} >{\RaggedRight\arraybackslash}X >{\RaggedRight\arraybackslash}X >{\RaggedRight\arraybackslash}X}
+        \toprule
+        \textbf{Element} & \textbf{AS-IS} & \textbf{TO-BE} & \textbf{Mechanism} \\
+        \midrule
+        Listener role & Passive: browses what is shown & May declare the context with one tap & The current need becomes a resource the service can use \\
+        Resource & Context knowledge stays with the listener & Declared tag sent as a message & Closes gap F2 \\
+        Activities & Rank by long-term profile & Re-rank by declared context; display tags & A larger share of served tracks fits the context (Equation~\ref{eq:accept}) \\
+        Rule / policy & -- & The tag is used for the current session only, and plays in a tagged session are attributed to that context & Limits privacy cost; separates contexts in the history (helps X1) \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\paragraph{Feasibility.} The change needs one interface element and
+a re-ranking step; no new partner or data source is required.
+Spotify already organises content by activity and mood (Smart
+Filters in the library~\cite{spotify2025controls}) and already
+builds lists for moments of the day~\cite{spotify2024daylist}, so
+context-labelled candidates are plausible inputs. What the group
+cannot assess is Spotify's development cost.
+
+\paragraph{Trade-offs.} The listener pays with time and attention:
+an extra tap on every session where the context differs from the
+last one. The step helps only listeners who use it, and a wrong tag
+makes recommendations worse. An alternative that costs the listener
+nothing is to \emph{infer} the context from time of day and device,
+similar in spirit to daylist; it raises privacy questions and can be
+wrong. Chapter~\ref{ch:quant} compares both options with the
+AS-IS on the same metrics.
+
+\paragraph{Variant tested.} Chapters~\ref{ch:quant} and
+\ref{ch:neural} also test TO-BE~C, in which the listener may tap a
+second tag and the list mixes the two (60\% of the list from the main
+tag). In Figure~\ref{fig:bpmn_tobe} it repeats the task \emph{Tap one
+context tag} once; nothing else in the process changes. The results of
+both chapters lead to a revised TO-BE (Section~\ref{sec:neural_implications}).

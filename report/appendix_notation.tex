@@ -1,0 +1,77 @@
+\chapter{NOTATION AND ABBREVIATIONS}
+\label{app:notation}
+
+Table~\ref{tab:notation} explains the mathematical symbols of the
+numerical model (Chapter~\ref{ch:quant} and Appendix~\ref{app:repro}).
+Parameters that have no symbol, such as the adoption rate, the
+mis-declaration rate and the declaration time, are listed with their
+sources in Table~\ref{tab:assumptions}. Table~\ref{tab:abbrev} explains
+the abbreviations and problem codes used throughout the report.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Mathematical notation. Defaults are the values used in
+    Chapter~\ref{ch:quant}; ranges are those explored in
+    Section~\ref{sec:sensitivity}.}
+    \label{tab:notation}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\linewidth}{>{\centering\arraybackslash}p{0.13\linewidth} >{\RaggedRight\arraybackslash}X >{\RaggedRight\arraybackslash}p{0.24\linewidth}}
+        \toprule
+        \textbf{Symbol} & \textbf{Meaning} & \textbf{Default / range} \\
+        \midrule
+        \multicolumn{3}{l}{\emph{Listener and context}} \\
+        $c$ & Hidden context of a session: Focus, Workout, Commute or Chill & drawn from $\pi$ \\
+        $\pi = (\pi_c)$ & Context mix: share of sessions in each context & $(0.30, 0.15, 0.25, 0.30)$ \\
+        $\pi_c$ & Share of sessions with context $c$; also the chance that a track drawn from the long-term profile fits $c$ & -- \\
+        $p_{\text{hit}}$ & Probability that a track is accepted (played at least 30~s) when it fits the context & 0.85; 0.70--0.95 \\
+        $p_{\text{miss}}$ & Probability that a track is accepted when it does not fit the context & $\approx 0.56$, calibrated so that the AS-IS early-skip rate is 35.05\% \\
+        $K$ & Patience: early skips in a row after which the listener leaves the feed & 3; 1--6 \\
+        $L$ & Number of tracks started in a session & uniform on $\{10, \dots, 20\}$ \\
+        \midrule
+        \multicolumn{3}{l}{\emph{Service}} \\
+        $\eta$ & Profile noise: share of feed slots filled with tracks that never fit (shared accounts, accidental plays) & 0.10; 0--0.4 \\
+        $\eta'$ & Noise left after a context-targeted list filters part of it & $\eta \times (1-0.50)$ \\
+        $t$ & Context a list is targeted at: declared (TO-BE~A) or inferred (TO-BE~B) & -- \\
+        $\varphi$ & Targeting precision: share of tracks in a targeted list that are tagged $t$ & 0.80; 0.5--0.95 \\
+        $f_c$ & Fit share: probability that a served track fits context $c$; $\pi_c$ without targeting, $\varphi\,\mathbf{1}[t=c] + (1-\varphi)\,\pi_c$ with targeting & -- \\
+        $\mathbf{1}[t=c]$ & Indicator: 1 if the target context equals the true context, 0 otherwise & -- \\
+        $\alpha$ & Inference accuracy of TO-BE~B: probability that the inferred context is correct & 0.60; 0.25--1 \\
+        \midrule
+        \multicolumn{3}{l}{\emph{Probabilities and verification}} \\
+        $P(\text{accept}\mid c)$ & Probability that a served track is accepted in a session with context $c$ (Equation~\eqref{eq:accept}) & -- \\
+        $p$ & Constant acceptance probability of the simplified verification case, in which every track is accepted with the same probability & 0.4, 0.5, 0.6 \\
+        $E[\cdot]$ & Expected value, the mean over many sessions & -- \\
+        $(1-p)/p$ & Expected number of early skips before the first accepted track (verification case) & -- \\
+        $(1-p)^K$ & Probability of $K$ early skips in a row before any acceptance, i.e.\ of a patience break (verification case) & -- \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Abbreviations and problem codes.}
+    \label{tab:abbrev}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\linewidth}{>{\RaggedRight\arraybackslash}p{0.17\linewidth} >{\RaggedRight\arraybackslash}X}
+        \toprule
+        \textbf{Abbreviation} & \textbf{Meaning} \\
+        \midrule
+        AS-IS & The current service: no context input, recommendations from the long-term profile \\
+        TO-BE~A & Proposed service in which the listener declares the context with one tap \\
+        TO-BE~B & Alternative in which the service infers the context from passive signals such as time of day \\
+        TO-BE~C & Variant of TO-BE~A in which the listener may declare a mix of tags \\
+        TTFA & Time to the first accepted track, from opening the application \\
+        CI & Confidence interval (95\%, $t$-based, over replications or seeds) \\
+        AUC & Area under the ROC curve: the probability that a model gives a higher score to a randomly chosen positive case than to a randomly chosen negative one (0.5 = chance, 1 = perfect) \\
+        BPMN & Business Process Model and Notation \\
+        \midrule
+        F2 & No channel for the current need (root cause; Section~\ref{sec:diagnosis}) \\
+        F1 & Specificity mismatch: a particular need that no tag expresses \\
+        R1 & Rework by the listener: skipping and searching \\
+        W1 & Waiting for the profile refresh before feedback takes effect \\
+        X1 & Noisy or missing inputs: shared accounts, accidental plays \\
+        \bottomrule
+    \end{tabularx}
+\end{table}

@@ -1,0 +1,55 @@
+sweep,metric,comparison,diff_at_min,diff_at_max,range,break_even_value,note
+adoption,early_skip_rate_pct,TO-BE A - AS-IS,-2.685818811759546,-12.80497248960835,0.0..1.0,,A better (lower) everywhere in range
+adoption,early_skip_rate_pct,TO-BE A - TO-BE B,7.587030613723943,-5.2179418758844065,0.0..1.0,0.5790353960608856,sign changes at break_even_value
+adoption,ttfa_mean_s,TO-BE A - AS-IS,0.4005299798960511,1.9867284337352071,0.0..1.0,,A worse (higher) everywhere in range
+adoption,ttfa_mean_s,TO-BE A - TO-BE B,1.0100448011761092,2.9967732349113163,0.0..1.0,,A worse (higher) everywhere in range
+adoption,manual_search_rate_pct,TO-BE A - AS-IS,-3.5900000000000034,-17.47833333333334,0.0..1.0,,A better (lower) everywhere in range
+adoption,manual_search_rate_pct,TO-BE A - TO-BE B,8.933333333333337,-8.545,0.0..1.0,0.5018587360594796,sign changes at break_even_value
+misdeclaration,early_skip_rate_pct,TO-BE A - AS-IS,-6.035938757878466,-1.5442411162538505,0.0..0.6,,A better (lower) everywhere in range
+misdeclaration,early_skip_rate_pct,TO-BE A - TO-BE B,1.5510918558454776,6.042789497470093,0.0..0.6,,A worse (higher) everywhere in range
+misdeclaration,ttfa_mean_s,TO-BE A - AS-IS,0.6577725104534498,1.522191450955738,0.0..0.6,,A worse (higher) everywhere in range
+misdeclaration,ttfa_mean_s,TO-BE A - TO-BE B,1.667817311629559,2.532236252131847,0.0..0.6,,A worse (higher) everywhere in range
+misdeclaration,manual_search_rate_pct,TO-BE A - AS-IS,-8.24666666666667,-1.3666666666666707,0.0..0.6,,A better (lower) everywhere in range
+misdeclaration,manual_search_rate_pct,TO-BE A - TO-BE B,0.6866666666666674,7.566666666666666,0.0..0.6,,A worse (higher) everywhere in range
+declaration_time,early_skip_rate_pct,TO-BE A - AS-IS,-5.301460744073427,-5.301460744073427,0.0..30.0,,A better (lower) everywhere in range
+declaration_time,early_skip_rate_pct,TO-BE A - TO-BE B,2.285569869650516,2.285569869650516,0.0..30.0,,A worse (higher) everywhere in range
+declaration_time,ttfa_mean_s,TO-BE A - AS-IS,-0.807896166994027,11.34618067785505,0.0..30.0,1.9941362325755287,sign changes at break_even_value
+declaration_time,ttfa_mean_s,TO-BE A - TO-BE B,0.20214863418208218,12.35622547903116,0.0..30.0,,A worse (higher) everywhere in range
+declaration_time,manual_search_rate_pct,TO-BE A - AS-IS,-7.106666666666669,-7.106666666666669,0.0..30.0,,A better (lower) everywhere in range
+declaration_time,manual_search_rate_pct,TO-BE A - TO-BE B,1.826666666666668,1.826666666666668,0.0..30.0,,A worse (higher) everywhere in range
+profile_noise,early_skip_rate_pct,TO-BE A - AS-IS,-5.497765471179562,-4.652198519383681,0.0..0.4,,A better (lower) everywhere in range
+profile_noise,early_skip_rate_pct,TO-BE A - TO-BE B,2.287215606519748,2.3269718799357832,0.0..0.4,,A worse (higher) everywhere in range
+profile_noise,ttfa_mean_s,TO-BE A - AS-IS,0.8118455785205061,0.7638223586634236,0.0..0.4,,A worse (higher) everywhere in range
+profile_noise,ttfa_mean_s,TO-BE A - TO-BE B,1.7925506991853837,1.972579878810727,0.0..0.4,,A worse (higher) everywhere in range
+profile_noise,manual_search_rate_pct,TO-BE A - AS-IS,-6.986666666666668,-7.3316666666666634,0.0..0.4,,A better (lower) everywhere in range
+profile_noise,manual_search_rate_pct,TO-BE A - TO-BE B,1.4433333333333316,2.986666666666668,0.0..0.4,,A worse (higher) everywhere in range
+patience_k,early_skip_rate_pct,TO-BE A - AS-IS,-2.344371366989879,-5.739168908718842,1.0..6.0,,A better (lower) everywhere in range
+patience_k,early_skip_rate_pct,TO-BE A - TO-BE B,1.1125018094575694,2.0325593169177907,1.0..6.0,,A worse (higher) everywhere in range
+patience_k,ttfa_mean_s,TO-BE A - AS-IS,-0.028739118007091946,0.9348486572040269,1.0..6.0,1.0494053803567116,sign changes at break_even_value
+patience_k,ttfa_mean_s,TO-BE A - TO-BE B,2.422973338064807,1.7816301997526693,1.0..6.0,,A worse (higher) everywhere in range
+patience_k,manual_search_rate_pct,TO-BE A - AS-IS,-0.9499999999999886,-0.3766666666666667,1.0..6.0,,A better (lower) everywhere in range
+patience_k,manual_search_rate_pct,TO-BE A - TO-BE B,0.5016666666666652,-0.11333333333333329,1.0..6.0,4.197368421052634,sign changes at break_even_value
+inference_accuracy,early_skip_rate_pct,TO-BE A - AS-IS,-5.301460744073427,-5.301460744073427,0.25..1.0,,A better (lower) everywhere in range
+inference_accuracy,early_skip_rate_pct,TO-BE A - TO-BE B,-4.171791780965901,9.212718757723096,0.25..1.0,0.4748804491398992,sign changes at break_even_value
+inference_accuracy,ttfa_mean_s,TO-BE A - AS-IS,0.8126474123191834,0.8126474123191834,0.25..1.0,,A worse (higher) everywhere in range
+inference_accuracy,ttfa_mean_s,TO-BE A - TO-BE B,0.5417475980609083,3.2240482960926435,0.25..1.0,,A worse (higher) everywhere in range
+inference_accuracy,manual_search_rate_pct,TO-BE A - AS-IS,-7.106666666666669,-7.106666666666669,0.25..1.0,,A better (lower) everywhere in range
+inference_accuracy,manual_search_rate_pct,TO-BE A - TO-BE B,-8.248333333333335,13.353333333333335,0.25..1.0,0.5373535295798799,sign changes at break_even_value
+targeting_precision,early_skip_rate_pct,TO-BE A - AS-IS,-3.1725410398526748,-6.4159334142122155,0.5..0.95,,A better (lower) everywhere in range
+targeting_precision,early_skip_rate_pct,TO-BE A - TO-BE B,1.315474174445395,2.821516076575314,0.5..0.95,,A worse (higher) everywhere in range
+targeting_precision,ttfa_mean_s,TO-BE A - AS-IS,1.0441839703501596,0.7044326125446059,0.5..0.95,,A worse (higher) everywhere in range
+targeting_precision,ttfa_mean_s,TO-BE A - TO-BE B,1.7929362141954996,1.824226169509851,0.5..0.95,,A worse (higher) everywhere in range
+targeting_precision,manual_search_rate_pct,TO-BE A - AS-IS,-5.145000000000003,-7.830000000000005,0.5..0.95,,A better (lower) everywhere in range
+targeting_precision,manual_search_rate_pct,TO-BE A - TO-BE B,1.6583333333333314,1.7949999999999982,0.5..0.95,,A worse (higher) everywhere in range
+noise_filter,early_skip_rate_pct,TO-BE A - AS-IS,-4.836828406534654,-5.753698219622031,0.0..1.0,,A better (lower) everywhere in range
+noise_filter,early_skip_rate_pct,TO-BE A - TO-BE B,1.9738517506504216,2.6188131439041307,0.0..1.0,,A worse (higher) everywhere in range
+noise_filter,ttfa_mean_s,TO-BE A - AS-IS,0.8594931602988947,0.7622883964436209,0.0..1.0,,A worse (higher) everywhere in range
+noise_filter,ttfa_mean_s,TO-BE A - TO-BE B,1.787046787267558,1.8742892258070185,0.0..1.0,,A worse (higher) everywhere in range
+noise_filter,manual_search_rate_pct,TO-BE A - AS-IS,-6.741666666666667,-7.436666666666667,0.0..1.0,,A better (lower) everywhere in range
+noise_filter,manual_search_rate_pct,TO-BE A - TO-BE B,1.495000000000001,2.115000000000002,0.0..1.0,,A worse (higher) everywhere in range
+p_hit,early_skip_rate_pct,TO-BE A - AS-IS,-1.4996599710851157,-8.177691824703139,0.7..0.95,,A better (lower) everywhere in range
+p_hit,early_skip_rate_pct,TO-BE A - TO-BE B,0.6181806431208443,3.666323265042376,0.7..0.95,,A worse (higher) everywhere in range
+p_hit,ttfa_mean_s,TO-BE A - AS-IS,1.3064833459706424,0.5479425979127797,0.7..0.95,,A worse (higher) everywhere in range
+p_hit,ttfa_mean_s,TO-BE A - TO-BE B,1.7127708906069117,1.8165109567515678,0.7..0.95,,A worse (higher) everywhere in range
+p_hit,manual_search_rate_pct,TO-BE A - AS-IS,-2.7933333333333366,-8.74166666666667,0.7..0.95,,A better (lower) everywhere in range
+p_hit,manual_search_rate_pct,TO-BE A - TO-BE B,0.7233333333333292,1.5033333333333339,0.7..0.95,,A worse (higher) everywhere in range

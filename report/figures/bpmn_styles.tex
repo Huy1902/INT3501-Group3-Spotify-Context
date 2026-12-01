@@ -1,0 +1,49 @@
+% Shared TikZ styles for the BPMN diagrams (BPMN 2.0 notation, drawn in TikZ).
+% Used by figures/bpmn_asis.tex and figures/bpmn_tobe.tex.
+\tikzset{
+  bpmn/.style={font=\footnotesize, >={Triangle[length=2mm,width=1.6mm]}},
+  task/.style={draw, rounded corners=3pt, fill=white, minimum width=2.1cm,
+               minimum height=1.15cm, text width=1.95cm, align=center, inner sep=2pt},
+  newtask/.style={task, fill=green!12, draw=green!45!black, very thick},
+  startev/.style={draw, circle, minimum size=6.5mm, inner sep=0pt, fill=white},
+  endev/.style={draw, circle, line width=2.2pt, minimum size=6.5mm, inner sep=0pt, fill=white},
+  interev/.style={draw, circle, double, double distance=1.1pt, minimum size=6.5mm,
+                  inner sep=0pt, fill=white},
+  gw/.style={draw, diamond, aspect=1, minimum size=9mm, inner sep=0pt, fill=white},
+  newgw/.style={gw, fill=green!12, draw=green!45!black, very thick},
+  store/.style={draw, cylinder, shape border rotate=90, aspect=0.25, fill=white,
+                minimum width=1.6cm, minimum height=1.1cm, align=center,
+                font=\scriptsize, text width=1.5cm},
+  seq/.style={->, thick},
+  msg/.style={densely dashed,
+              {Circle[open,length=1.6mm,width=1.6mm]}-{Triangle[open,length=2.2mm,width=1.9mm]}},
+  assoc/.style={densely dotted, thick, -{Stealth[length=2mm]}},
+  lbl/.style={font=\scriptsize, align=center, inner sep=1pt},
+  diagmark/.style={circle, fill=red!75!black, text=white, font=\scriptsize\bfseries,
+               inner sep=0.5pt, minimum size=5mm},
+}
+% Envelope inside a message event: \bpmnenvelope{node}
+\newcommand{\bpmnenvelope}[1]{%
+  \draw ([shift={(-1.6mm,-1.1mm)}]#1.center) rectangle ([shift={(1.6mm,1.1mm)}]#1.center);
+  \draw ([shift={(-1.6mm,1.1mm)}]#1.center) -- ([shift={(0mm,-0.2mm)}]#1.center)
+        -- ([shift={(1.6mm,1.1mm)}]#1.center);}
+% Clock inside a timer event: \bpmnclock{node}
+\newcommand{\bpmnclock}[1]{%
+  \draw (#1.center) circle (1.9mm);
+  \draw (#1.center) -- ++(0,1.4mm);
+  \draw (#1.center) -- ++(1.0mm,0);}
+% Exclusive gateway marker: \bpmnxor{node}
+\newcommand{\bpmnxor}[1]{%
+  \draw[line width=1.2pt] ([shift={(-1.4mm,-1.4mm)}]#1.center) -- ([shift={(1.4mm,1.4mm)}]#1.center);
+  \draw[line width=1.2pt] ([shift={(-1.4mm,1.4mm)}]#1.center) -- ([shift={(1.4mm,-1.4mm)}]#1.center);}
+% Event-based gateway marker: \bpmnevent{node}
+\newcommand{\bpmnevent}[1]{%
+  \draw (#1.center) circle (2.3mm);
+  \draw (#1.center) circle (1.8mm);
+  \draw (#1.center) ++(90:1.2mm) -- ++(-54:1.4mm) -- ++(-126:1.4mm) -- ++(162:1.4mm)
+        -- ++(126:1.4mm) -- cycle;}
+% Link event marker (filled arrow): \bpmnlink{node}
+\newcommand{\bpmnlink}[1]{%
+  \fill ([shift={(-1.5mm,-0.6mm)}]#1.center) rectangle ([shift={(0.3mm,0.6mm)}]#1.center);
+  \fill ([shift={(0.3mm,-1.3mm)}]#1.center) -- ([shift={(1.7mm,0mm)}]#1.center)
+        -- ([shift={(0.3mm,1.3mm)}]#1.center) -- cycle;}

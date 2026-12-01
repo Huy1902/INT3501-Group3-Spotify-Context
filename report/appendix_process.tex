@@ -1,0 +1,277 @@
+\chapter{SUPPLEMENTARY PROCESS VIEWS}
+\label{app:process}
+
+This appendix keeps the group's earlier process views. The main
+text uses the BPMN diagrams of Chapter~\ref{ch:process}; the views
+below give the listener's perspective and the service blueprint.
+
+\section{Customer Journey Map (AS-IS)}
+\label{sec:journey}
+%---------------------------------------------------------------------
+
+The journey map describes the \emph{current} experience
+only; improvement ideas are deferred to
+Section~\ref{sec:tobe} of the main text. Table~\ref{tab:journey}
+details each stage in terms of goal, action,
+% touchpoint/channel, and outcome/evidence, while
+% Figure~\ref{fig:journey_map} visualizes the
+% listener's experience and the pain points along the
+% journey.
+
+\begin{table}[H]
+    \centering
+    \caption{AS-IS Customer Journey of a Spotify Listener}
+    \label{tab:journey}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabularx}{\linewidth}{
+        >{\RaggedRight\arraybackslash}p{0.13\linewidth}
+        >{\RaggedRight\arraybackslash}X
+        >{\RaggedRight\arraybackslash}X
+        >{\RaggedRight\arraybackslash}X
+        >{\RaggedRight\arraybackslash}X}
+        \toprule
+        \textbf{Stage} & \textbf{Goal} & \textbf{Action} &
+        \textbf{Touchpoint / Channel} & \textbf{Outcome / Evidence} \\
+        \midrule
+        1. Need arises &
+        Find music that suits the current activity or mood &
+        Open the application &
+        Phone, app icon &
+        Intention to listen; application opened \\
+        \midrule
+        2. Browse &
+        Find a suitable playlist &
+        Use the user interface &
+        Home page with feed: \textit{Made For You}, Daily Mix, Daylist, recently played, etc. &
+        Playlists are displayed on the user interface
+        \textbf{(P1) (P2)} \\
+        \midrule
+        3. Select &
+        Choose a promising mix/playlist &
+        Select a recommended playlist &
+        Playlist page, cover art, track list &
+        Playback starts; queue is fixed by the recommendation \\
+        \midrule
+        4. Listen \& evaluate &
+        Listen to music and evaluate individual songs &
+        Listens; likes tracks; skips, hides, or marks "not interested" &
+        Playlist listening interface with options (likes, skips, hides, saves) & 
+        Tracks are played or skipped, hidden,... actions are recorded by the system
+        \textbf{(P3)} \\
+        \midrule
+
+        5. End &
+        Stop the listening session &
+        Stop the playlist (possibly saves it) &
+       Playlist listening interface &
+        User listening information recorded; playlist saved \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+% \begin{figure}[H]
+%     \centering
+%     \figOrPlaceholder{0.95\linewidth}{figures/journey_map.png}
+%     \caption{AS-IS Customer Journey Map of a listener
+%         seeking context-appropriate music (score 1 = very
+%         negative, 5 = very positive).}
+%     \label{fig:journey_map}
+% \end{figure}
+
+The following pain points are identified:
+
+\begin{itemize}
+    \item \textbf{P1 -- Specificity.}
+    The recommendations do take context into account, but they are not specific enough, so users' recommended playlists may not fit their needs (e.g. the system only offers "Japanese hits" while the user wants "JRPG epic soundtracks")
+
+    % \item \textbf{P2 -- Skipping effort.}
+    % The listener has to skip several tracks before
+    % finding one that fits, turning a ``lean-back'' service
+    % into a ``lean-forward'' task.
+
+    % \item \textbf{P3 -- Invisible feedback.}
+    % Hiding a song or skipping does not visibly change the
+    % current recommendations; the listener cannot tell
+    % whether the feedback was understood.
+
+    \item \textbf{P2 -- Familiarity need mismatch.}
+    The listener may wish for a certain ratio of new and old tracks, but there is no method for user to input their need.
+
+    \item \textbf{P3 -- Polluted taste profile.}
+Accidental plays, background listening, or a shared
+account are recorded as preferences and continue to affect future recommendations.
+
+\end{itemize}
+
+%---------------------------------------------------------------------
+\section{AS-IS Service Blueprint}
+\label{sec:blueprint}
+%---------------------------------------------------------------------
+
+% The journey stages are mapped onto five blueprint
+% layers: physical evidence, customer actions,
+% frontstage (visible) actions, backstage (invisible)
+% actions, and support processes.
+% Table~\ref{tab:blueprint} gives the textual blueprint,
+% and Figure~\ref{fig:blueprint} shows the annotated
+% diagram.
+
+
+% \begin{table}[H]
+%     \centering
+%     \caption{AS-IS Service Blueprint (textual form). The
+%         single vertical rule marks the line of interaction,
+%         the double rule marks the line of visibility, and the
+%         triple rule marks the line of internal interaction.}
+%     \label{tab:blueprint}
+%     \scriptsize
+%     \renewcommand{\arraystretch}{1.25}
+%     \begin{tabular}{
+%         >{\RaggedRight\arraybackslash}p{0.10\linewidth}
+%         >{\RaggedRight\arraybackslash}p{0.13\linewidth}
+%         >{\RaggedRight\arraybackslash}p{0.14\linewidth}|
+%         >{\RaggedRight\arraybackslash}p{0.15\linewidth}||
+%         >{\RaggedRight\arraybackslash}p{0.16\linewidth}|||
+%         >{\RaggedRight\arraybackslash}p{0.14\linewidth}}
+%         \hline
+%         \textbf{Stage} & \textbf{Evidence} & \textbf{Customer actions} &
+%         \textbf{Frontstage} & \textbf{Backstage} & \textbf{Support} \\
+%         \hline
+%         1. Need arises &
+%         App icon, headphones &
+%         Decides to listen during an activity &
+%         -- &
+%         No context captured &
+%         Mobile app, account/auth \\
+%         \hline
+%         2. Open \& browse &
+%         Home shelves, mix cards &
+%         Opens app, scrolls Home &
+%         Render personalized shelves &
+%         Fetch candidates; rank by taste profile
+%         \textcolor{red}{\textbf{[F1]}} &
+%         Recommender models, catalog metadata \\
+%         \hline
+%         3. Select &
+%         Playlist page, cover art &
+%         Taps a mix/playlist &
+%         Show track list; start playback &
+%         Log play event; build queue &
+%         Streaming infrastructure (CDN) \\
+%         \hline
+%         4. Listen \& evaluate &
+%         Now Playing screen &
+%         Listens, skips, likes \textcolor{orange}{\textbf{[R1]}} &
+%         Stream track; show controls &
+%         Log skips/likes as implicit signals &
+%         Event logging, data pipeline \\
+%         \hline
+%         5. Correct &
+%         ``Hide song'' menu, Search &
+%         Hides songs, searches manually \textcolor{orange}{\textbf{[R1]}} &
+%         Confirm action; continue queue &
+%         Store feedback for later update
+%         \textcolor{blue}{\textbf{[W1]}} &
+%         Data pipeline, privacy rules \\
+%         \hline
+%         6. Return &
+%         Refreshed Home, Discover Weekly &
+%         Opens app in a new context &
+%         Show updated recommendations &
+%         Periodic profile/model refresh
+%         \textcolor{blue}{\textbf{[W1]}} &
+%         Model training, editorial team, licensing \\
+%         \hline
+%     \end{tabular}
+% \end{table}
+
+% \begin{figure}[H]
+%     \centering
+%     \figOrPlaceholder{0.98\linewidth}{figures/blueprint.png}
+%     \caption{Annotated AS-IS Service Blueprint of the
+%         personalized recommendation process
+%         (F = failure point, W = waiting point/handoff,
+%         R = rework, X = exception, RC = recovery).}
+%     \label{fig:blueprint}
+% \end{figure}
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{figures/blueprint_asis.png}
+    \caption{AS-IS service blueprint}
+    \label{fig:blueprint_asis}
+\end{figure}
+
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{figures/blueprint_tobe.png}
+    \caption{TO-BE service blueprint}
+    \label{fig:tobe-bp}
+\end{figure}
+
+\section{Work System and UST Diagrams}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{figures/WS.png}
+    \caption{Work system of the recommendation service}
+    \label{fig:spotify_WS}
+\end{figure}
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{figures/UST.png}
+    \caption{UST view of the recommendation service}
+    \label{fig:spotify_ust}
+\end{figure}
+
+\section{Link to the Resource--Value Map}
+\label{sec:link_rvm}
+%---------------------------------------------------------------------
+
+Table~\ref{tab:rvm_link} connects each problem to the resources and
+rules of the Resource--Value Map (Figure~\ref{fig:spotify_rvm}).
+The common thread is that \emph{Context} affects value in the map,
+but no resource carries it into the service activities.
+
+\begin{table}[H]
+    \centering
+    \caption{Diagnosed problems mapped to the Resource--Value Map}
+    \label{tab:rvm_link}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabularx}{\linewidth}{
+        >{\RaggedRight\arraybackslash}p{0.2\linewidth}
+        >{\RaggedRight\arraybackslash}X
+        >{\RaggedRight\arraybackslash}X}
+        \toprule
+        \textbf{Problem} & \textbf{Resource (RVM)} & \textbf{Rule / context (RVM)} \\
+        \midrule
+        F2 No channel for the current need &
+        Operant: the listener's knowledge of the current need is
+        not integrated &
+        \emph{Context} affects value but has no input into the
+        \emph{Service} \\
+        \midrule
+        F1 Specificity mismatch &
+        Operant: \emph{algorithm, editorial expertise}; operand:
+        \emph{preferences} &
+        Same as F2 \\
+        \midrule
+        R1, W1 Rework and waiting &
+        Operant: \emph{listener behaviour}; co-creation activity
+        ``Spotify tracks usage data'' &
+        Refresh-cycle rule (Table~\ref{tab:resources}) \\
+        \midrule
+        X1 Noisy or missing inputs &
+        Operand: \emph{preferences}; operant: \emph{listener
+        behaviour} &
+        Privacy rules limit which signals may be collected \\
+        \bottomrule
+    \end{tabularx}
+\end{table}

@@ -1,0 +1,89 @@
+% BPMN TO-BE, part 1: context-declaration opening. Link events A, B, and C
+% continue in figures/bpmn_tobe_continuation.tex.
+% Green elements are new or changed.
+\begin{tikzpicture}[bpmn]
+  % ---------------- pools and lanes ----------------
+  \draw[thick] (0,-0.6) rectangle (26.0,4.0);
+  \draw[thick] (0.7,-0.6) -- (0.7,4.0);
+  \node[rotate=90, font=\small\bfseries] at (0.35,1.7) {Listener};
+
+  \draw[thick] (0,-7.6) rectangle (26.0,-1.2);
+  \draw[thick] (0.7,-7.6) -- (0.7,-1.2);
+  \draw (1.4,-7.6) -- (1.4,-1.2);
+  \draw (0.7,-4.8) -- (26.0,-4.8);
+  \node[rotate=90, font=\small\bfseries] at (0.35,-4.4) {Spotify (conceptual)};
+  \node[rotate=90, font=\scriptsize, align=center] at (1.05,-3.0) {App\\(frontstage)};
+  \node[rotate=90, font=\scriptsize, align=center] at (1.05,-6.2) {Recommen-\\dation};
+
+  % ---------------- Listener ----------------
+  \node[startev] (ls) at (2.0,2.6) {};
+  \node[lbl, below=1mm of ls] {Need to\\listen in a\\context};
+  \node[task] (lopen) at (3.9,2.6) {Open the app};
+  \node[newtask] (lview) at (8.9,2.6) {View Home with context tags};
+  \node[newgw] (gdecl) at (11.0,2.6) {}; \bpmnxor{gdecl}
+  \node[lbl, above=1mm of gdecl] {Declare a\\context?};
+  \node[newtask] (ltag) at (12.8,0.6) {Tap one context tag};
+  \node[newgw] (gm) at (14.9,2.6) {}; \bpmnxor{gm}
+  \node[task] (lbrowse) at (17.4,2.6) {Browse Home and select a playlist};
+  % \node[interev] (lc) at (20.2,2.6) {}; \bpmnlink{lc}
+  % \node[lbl, below=1mm of lc] {C};
+  \node[task] (llisten) at (22.2,2.6) {Listen to the track};
+  \node[interev] (la) at (24.4,2.6) {}; \bpmnlink{la}
+  \node[lbl, below=1mm of la] {A};
+
+  \draw[seq] (ls) -- (lopen);
+  \draw[seq] (lopen) -- (lview);
+  \draw[seq] (lview) -- (gdecl);
+  \draw[seq] (gdecl) -- node[lbl, above] {no} (gm);
+  \draw[seq] (gdecl.south) |- node[lbl, pos=0.25, left] {yes} (ltag.west);
+  \draw[seq] (ltag.east) -| (gm.south);
+  \draw[seq] (gm) -- (lbrowse);
+  % \draw[seq] (lbrowse) -- (lc);
+  % \draw[seq] (lc) -- (llisten);
+  \draw[seq] (lbrowse) -- (llisten);
+
+  \draw[seq] (llisten) -- (la);
+
+  % ---------------- Spotify: app lane ----------------
+  \node[startev] (ss) at (3.9,-2.2) {}; \bpmnenvelope{ss}
+  \node[lbl, below=1mm of ss] {App\\opened};
+  \node[newtask] (sdisp1) at (8.9,-2.2) {Display Home with context tags};
+  \node[newgw] (gev) at (11.0,-2.2) {}; \bpmnevent{gev}
+  \node[interev] (psel2) at (14.0,-2.2) {}; \bpmnenvelope{psel2}
+  \node[lbl, below=1mm of psel2] {Playlist\\selected};
+  \node[interev, fill=green!12, draw=green!45!black] (ctag) at (12.8,-3.9) {}; \bpmnenvelope{ctag}
+  \node[lbl, below=1mm of ctag] {Context tag\\received};
+  \node[newtask] (sdisp2) at (16.9,-3.9) {Display context-matched Home};
+  \node[interev] (psel1) at (18.8,-3.9) {}; \bpmnenvelope{psel1}
+  \node[lbl, below=1mm of psel1] {Playlist\\selected};
+  \node[gw] (gm2) at (20.2,-2.2) {}; \bpmnxor{gm2}
+  \node[task] (sstream) at (22.2,-2.2) {Stream the playlist};
+  \node[interev] (sb) at (24.4,-2.2) {}; \bpmnlink{sb}
+  \node[lbl, below=1mm of sb] {B};
+
+  % ---------------- Spotify: recommendation lane ----------------
+  \node[newtask] (rdef) at (5.9,-6.2) {Rank by taste profile; last tag as default};
+  \node[newtask] (rrank2) at (14.9,-6.2) {Re-rank candidates by declared context};
+
+  \draw[seq] (ss.south) |- (rdef.west);
+  \draw[seq] (rdef.east) -| (sdisp1.south);
+  \draw[seq] (sdisp1) -- (gev);
+  \draw[seq] (gev) -- (psel2);
+  \draw[seq] (gev.south) |- (ctag.west);
+  \draw[seq] (ctag.east) -| (rrank2.north);
+  \draw[seq] (rrank2.east) -| (sdisp2.south);
+  \draw[seq] (sdisp2) -- (psel1);
+  \draw[seq] (psel1.east) -| (gm2.south);
+  \draw[seq] (psel2) -- (gm2);
+  \draw[seq] (gm2) -- (sstream);
+  \draw[seq] (sstream) -- (sb);
+
+  % ---------------- message flows ----------------
+  \draw[msg] (lopen.south) -- (ss.north);
+  \draw[msg] (sdisp1.north) -- (lview.south);
+  \draw[msg] (ltag.south) -- (ctag.north);
+  \draw[msg] (sdisp2.north) -- ([xshift=-5mm]lbrowse.south);
+  \draw[msg] ([xshift=-8mm]lbrowse.south) -- (psel2.north);
+  \draw[msg] ([xshift=5mm]lbrowse.south) -- (psel1.north);
+  \draw[msg] (sstream.north) -- (llisten.south);
+\end{tikzpicture}

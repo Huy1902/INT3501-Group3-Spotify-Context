@@ -1,0 +1,85 @@
+% BPMN TO-BE, part 2: shared listening loop and profile feedback.
+% Link events A, B, and C match figures/bpmn_tobe.tex.
+\begin{tikzpicture}[bpmn]
+  % ---------------- pools and lanes ----------------
+  \draw[thick] (0,-0.6) rectangle (20.5,5.8);
+  \draw[thick] (0.7,-0.6) -- (0.7,5.8);
+  \node[rotate=90, font=\small\bfseries] at (0.35,2.3) {Listener};
+
+  \draw[thick] (0,-10.0) rectangle (20.5,-1.4);
+  \draw[thick] (0.7,-10.0) -- (0.7,-1.4);
+  \draw (1.4,-10.0) -- (1.4,-1.4);
+  \draw (0.7,-4.3) -- (20.5,-4.3);
+  \draw (0.7,-7.2) -- (20.5,-7.2);
+  \node[rotate=90, font=\small\bfseries] at (0.35,-5.7) {Spotify (conceptual)};
+  \node[rotate=90, font=\scriptsize, align=center] at (1.05,-2.85) {App\\(frontstage)};
+  \node[rotate=90, font=\scriptsize, align=center] at (1.05,-5.75) {Recommen-\\dation};
+  \node[rotate=90, font=\scriptsize, align=center] at (1.05,-8.6) {Data \&\\profile};
+
+  % ---------------- Listener ----------------
+  \node[interev] (la) at (2.2,3) {}; \bpmnlink{la}
+  \node[lbl, below=1mm of la] {A};
+  \node[gw] (g1) at (4.8,3) {}; \bpmnxor{g1}
+  \node[lbl, above=1mm of g1] {Track fits\\?};
+  \node[task] (lkeep) at (7.1,3) {Keep listening};
+  \node[gw] (g4) at (9.7,3) {}; \bpmnxor{g4}
+  \node[lbl] at (10.9,3.65) {Continue\\playlist?};
+  \node[endev] (e1) at (15.4,3) {};
+  \node[lbl, above=1mm of e1] {Session ended\\by listener};
+
+  \node[interev] (lc) at (2.2,4.5) {}; \bpmnlink{lc}
+  \node[lbl, below=1mm of lc] {C};
+  \node[task] (lskip) at (4.8,0.8) {Skip the track};
+  \node[gw] (g2) at (7.3,0.8) {}; \bpmnxor{g2}
+  \node[lbl, above=1mm of g2] {$K$ skips\\in a row?};
+  \node[gw] (g3) at (9.8,0.8) {}; \bpmnxor{g3}
+  \node[lbl, below=1mm of g3] {Search\\or leave?};
+  \node[task] (lsearch) at (12.2,0.8) {Search manually};
+  \node[endev] (e2) at (15.4,0.8) {};
+  \node[lbl, below=1mm of e2] {Need met by\\manual search};
+  \node[endev] (e3) at (15.4,2.2) {};
+  \node[lbl, below=1mm of e3] {Session\\abandoned};
+
+  \draw[seq] (la) -- (g1);
+  \draw[seq] (g1) -- node[lbl, above] {yes} (lkeep);
+  \draw[seq] (lkeep) -- (g4);
+  \draw[seq] (g4) -- node[lbl, above] {no} (e1);
+  \draw[seq] (g4.north) -- ++(0,1.3) -| node[lbl, pos=0.35, above] {yes} (lc.east);
+  \draw[seq] (g1) -- node[lbl, right] {no} (lskip);
+  \draw[seq] (lskip) -- (g2);
+  \draw[seq] (g2.south) -- ++(0,-0.825) -- node[lbl, above, pos=0.5] {no: next track}
+        (1.1,-0.25) -- (1.1,4.5) -- (lc.west);
+  \draw[seq] (g2) -- node[lbl, above] {yes} (g3);
+  \draw[seq] (g3) -- node[lbl, above, pos=0.4] {search} (lsearch);
+  \draw[seq] (lsearch) -- (e2);
+  \draw[seq] (g3.north) |- node[lbl, pos=0.75, above] {leave} (e3.west);
+
+  % ---------------- Spotify: app lane ----------------
+  \node[interev] (sb) at (2.2,-2.85) {}; \bpmnlink{sb}
+  \node[lbl, below=1mm of sb] {B};
+  \node[task] (srec) at (4.8,-2.85) {Record plays, skips, likes};
+
+  % ---------------- Spotify: recommendation lane ----------------
+  \node[task] (rrank) at (3.2,-5.55) {Rank candidates by long-term taste profile};
+  \node[store] (profile) at (13.0,-6.55) {Long-term taste profile};
+
+  % ---------------- Spotify: data lane ----------------
+  \node[task] (dlog) at (7.3,-8.6) {Log events to listening history};
+  \node[startev] (tref) at (9.8,-8.6) {}; \bpmnclock{tref}
+  \node[lbl, below=1mm of tref] {Periodic\\refresh};
+  \node[task] (dupd) at (12.5,-8.6) {Update long-term taste profile};
+  \node[endev] (e4) at (15.4,-8.6) {};
+  \node[lbl, below=1mm of e4] {Profile\\updated};
+
+  \draw[seq] (sb) -- (srec);
+  \draw[seq] (srec.south) |- (dlog.west);
+  \draw[seq] (tref) -- (dupd);
+  \draw[seq] (dupd) -- (e4);
+  \draw[assoc] (dupd) -- (profile);
+  \draw[assoc] (profile.west) -- node[lbl, above, pos=0.5] {read in the next session}
+        (3.2,-6.55) -- (rrank.south);
+
+  % ---------------- message flows ----------------
+  \draw[msg] (lskip.south) -- ++(0,-0.125) -- (8.2,0.1)
+        -- (8.2,-2.275) -- (srec.north);
+\end{tikzpicture}

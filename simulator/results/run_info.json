@@ -1,0 +1,11 @@
+{
+  "quick": false,
+  "n_replications": 30,
+  "sessions_main": 5000,
+  "sessions_sensitivity": 2000,
+  "calibrated_p_miss": 0.56125,
+  "asis_early_skip_at_calibration_pct": 35.01753689411089,
+  "target_pct": 35.05,
+  "mean_skip_time_s": 6.224679029957202,
+  "python": "3.13.13 | packaged by Anaconda, Inc. | (main, Apr 14 2026, 06:19:41) [GCC 14.3.0]"
+}

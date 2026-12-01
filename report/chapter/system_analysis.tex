@@ -1,0 +1,285 @@
+\chapter{SERVICE SYSTEM DESCRIPTION AND ANALYSIS}
+\label{ch:system_overview}
+\label{ch:analysis}
+
+\section{System Overview and Boundary}
+\label{sec:boundary}
+
+Spotify's Personalized Music Recommendation Service
+is a digital service that facilitates music discovery
+by providing recommendations based on users'
+preferences and listening activities.
+The service involves interactions among multiple
+actors, including listeners, Spotify, artists,
+and content providers.
+The system boundary in this study is restricted
+to the personalized recommendation service rather
+than Spotify's entire music streaming platform.
+Specifically, the system includes the processes of collecting recommendation-relevant
+interaction signals, generating recommendations,
+presenting personalized suggestions, and processing
+user feedback.
+
+Supporting components, including the music catalog
+and broader streaming infrastructure, are treated
+as external systems. Listening contexts, privacy
+requirements, and licensing arrangements represent
+relevant environmental factors and constraints.
+This boundary allows the study to focus on how
+personalized recommendations are generated and
+delivered while accounting for the resources and
+interactions required to support the service.
+Figure~\ref{fig:spotify_context} illustrates
+the selected system boundary and its relationships
+with the relevant external actors and systems.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[
+        width=0.72\linewidth
+    ]{figures/context.png}
+
+    \caption{
+        Conceptual System--Context Diagram of
+        Spotify's Personalized Music
+        Recommendation Service.
+    }
+
+    \label{fig:spotify_context}
+\end{figure}
+
+
+\section{Actors and Beneficiaries}
+
+The recommendation service involves several
+actors who contribute resources and participate
+in service interactions.
+Listeners are the primary beneficiaries, as they
+receive personalized music suggestions and
+evaluate their relevance.
+Spotify operates the recommendation service
+and provides the technological capabilities
+necessary to process user interactions and
+deliver recommendations.
+Artists and record labels contribute musical
+content to the broader Spotify ecosystem and
+may benefit from additional audience discovery.
+
+Table~\ref{tab:spotify_actors} summarizes
+the main actors, their roles, and their
+contributions or potential benefits.
+
+\begin{table}[htbp]
+    \centering
+    \caption{
+        Main Actors and Beneficiaries
+    }
+
+    \label{tab:spotify_actors}
+
+    \small
+
+    \begin{tabular}{|p{0.22\linewidth}
+                    |p{0.25\linewidth}
+                    |p{0.43\linewidth}|}
+
+        \hline
+
+        \textbf{Actor} &
+        \textbf{Role} &
+        \textbf{Contribution / Benefit} \\
+
+        \hline
+
+        Listeners &
+        Users and primary beneficiaries &
+        Provide interaction signals and receive
+        personalized music suggestions. \\
+
+        \hline
+
+        Spotify &
+        Service provider &
+        Provides recommendation capabilities
+        and operates the service. \\
+
+        \hline
+
+        Artists and record labels &
+        Content providers &
+        Supply the music catalogue and may benefit
+        from additional audience discovery. However, artists are considered a part of Spotify for brevity.  \\
+
+        \hline
+
+    \end{tabular}
+
+\end{table}
+
+
+
+%---------------------------------------------------------------------
+\section{Main Framework: Work System Framework}
+\label{sec:wsf}
+%---------------------------------------------------------------------
+
+The main framework of this report is the Work System
+Framework~\cite{alter2013work}. It is selected because it
+describes, in one model, the customers, the activities, the
+participants, the information, and the technologies of a service
+system. This matches the research question, which is about what
+information enters the recommendation activities and how the
+listener takes part in them. The framework is used throughout the
+report: its activities become the tasks of the BPMN diagram
+(Chapter~\ref{ch:process}), and its information element is where
+the diagnosed gap lies.
+
+Table~\ref{tab:wsf} applies each element of the framework to the
+case; the group's diagram of the work system is
+Figure~\ref{fig:spotify_WS} in Appendix~\ref{app:process}.
+
+
+
+\begin{table}[H]
+    \centering
+    \caption{Work System Framework applied to the recommendation service}
+    \label{tab:wsf}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabularx}{\linewidth}{|>{\RaggedRight\arraybackslash}p{0.17\linewidth}|>{\RaggedRight\arraybackslash}X|>{\RaggedRight\arraybackslash}p{0.27\linewidth}|}
+        \hline
+        \textbf{Element} & \textbf{In this case} & \textbf{Link to the problem} \\
+        \hline
+        Customers & Listeners who rely on personalized surfaces (Home feed, mixes) instead of searching. & They judge the value of each recommendation in their current context. \\
+        \hline
+        Products / services & Ranked recommendations on Home; the resulting listening session. & The output (a feed) is not the value (music that fits the moment). \\
+        \hline
+        Processes \& activities & Signal ingestion, feature engineering, candidate generation and ranking, display, feedback capture. & No activity takes the current context as input. \\
+        \hline
+        Participants & Listeners (browse, select, skip, search); Spotify's recommendation and editorial teams. & The listener does the correction work (skips, searches). \\
+        \hline
+        Information & Listening history, skips and likes, the long-term taste profile, catalogue metadata. & The current context is missing; history contains noise. \\
+        \hline
+        Technologies & Mobile application, recommendation models, feature stores, logging pipeline. & The app has no control to state context on Home. \\
+        \hline
+        Environment & Listening situations (study, workout, commute, relaxing); privacy rules; licensing. & Context changes value, but sits outside the system. \\
+        \hline
+        Infrastructure & Streaming and compute infrastructure, catalogue. & Outside the boundary of this study. \\
+        \hline
+        Strategies & Personalization to increase engagement and retention. & Wrong recommendations work against this strategy. \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+%---------------------------------------------------------------------
+\section{Resource Map and Value Co-Creation}
+\label{sec:rvm}
+%---------------------------------------------------------------------
+
+Figure~\ref{fig:spotify_rvm} presents the Resource--Value Map.
+Its boundary is the recommendation service defined in
+Section~\ref{sec:boundary}: the music catalogue and the
+streaming infrastructure are inputs from outside, and the
+listener's context is an environmental factor.
+
+\paragraph{Legend.} Blue boxes are actors; pink boxes are
+resources, split into operand resources (acted upon, such as data
+and the catalogue) and operant resources (that act, such as skills
+and algorithms); yellow boxes are service activities; orange boxes
+are the value proposition, value co-creation activities, and the
+outcome; the gold box is the context. Arrows are labelled with the
+relationship they represent (provides, integrated by, performs,
+proposes, affects).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\linewidth]{figures/better_value_resource.png}
+    \caption{Resource--Value Map of the recommendation service}
+    \label{fig:spotify_rvm}
+\end{figure}
+
+Delivering recommendations is an output; discovering music that
+fits the moment is the intended outcome, and its value is judged by
+the listener. Table~\ref{tab:resources} lists the resources that are
+mobilised, who contributes and who uses them. Table~\ref{tab:bcr}
+gives the benefit, cost and risk for each party.
+
+\begin{table}[H]
+    \centering
+    \caption{Resources, contributors and users}
+    \label{tab:resources}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabularx}{\linewidth}{|>{\RaggedRight\arraybackslash}p{0.22\linewidth}|>{\RaggedRight\arraybackslash}p{0.12\linewidth}|>{\RaggedRight\arraybackslash}p{0.15\linewidth}|>{\RaggedRight\arraybackslash}p{0.16\linewidth}|>{\RaggedRight\arraybackslash}X|}
+        \hline
+        \textbf{Resource} & \textbf{Type} & \textbf{Contributed by} & \textbf{Used by} & \textbf{Flow} \\
+        \hline
+        Knowledge of the current need (activity, mood) & Operant & Listener & Nobody in the AS-IS process & Not transmitted: the gap studied here \\
+        \hline
+        Listening behaviour (plays, skips, likes, hides) & Operand (data) & Listener & Spotify's ranking & App $\rightarrow$ logging $\rightarrow$ profile \\
+        \hline
+        Taste profile, algorithms, editorial expertise & Operant & Spotify & Spotify, on the listener's behalf & Profile $\rightarrow$ ranking $\rightarrow$ Home feed \\
+        \hline
+        Music catalogue and metadata & Operand & Spotify & Spotify, listener & Licensed into the catalogue \\
+        \hline
+        Application and infrastructure & Operand (technology) & Spotify & Listener & Interface for browsing and feedback \\
+        \hline
+        Rules: privacy, licensing, refresh cycles & Institution & Regulators, Spotify & All actors & Limit which data is used and when \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \caption{Benefits, costs and risks for each party}
+    \label{tab:bcr}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabularx}{\linewidth}{|>{\RaggedRight\arraybackslash}p{0.15\linewidth}|>{\RaggedRight\arraybackslash}X|>{\RaggedRight\arraybackslash}X|>{\RaggedRight\arraybackslash}X|}
+        \hline
+        \textbf{Party} & \textbf{Benefit} & \textbf{Cost} & \textbf{Risk} \\
+        \hline
+        Listener & Suitable music without searching & Time and attention spent skipping and searching; personal data & Profile polluted by other users or accidental plays; privacy \\
+        \hline
+        Spotify & Engagement, retention, subscription revenue & Data, compute and development cost & Listeners leave the feed or the service after poor recommendations \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+%---------------------------------------------------------------------
+\section{Supporting Lens: Unified Services Theory}
+\label{sec:ust}
+%---------------------------------------------------------------------
+
+Unified Services Theory~\cite{sampson2006ust} is used only as a
+supporting lens. It adds one point to the Work System view: a
+service process depends on inputs provided by the customer, so the
+quality of those inputs limits the quality of the service. Here the
+customer inputs are the listener's behaviour signals and,
+potentially, a statement of the current need.
+Table~\ref{tab:failure-sources} summarises the input-related
+failure sources seen through the two lenses. The group's UST
+diagram is in Appendix~\ref{app:process}.
+
+\begin{table}[H]
+\centering
+\caption{Input-related failure sources: UST and Work System perspectives}
+\label{tab:failure-sources}
+\footnotesize
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|>{\RaggedRight\arraybackslash}p{0.45\textwidth}|>{\RaggedRight\arraybackslash}p{0.45\textwidth}|}
+\hline
+\textbf{Unified Services Theory (UST)} & \textbf{Work System Framework} \\
+\hline
+\begin{itemize}[nosep, leftmargin=*]
+    \item Cold-start users (new users with no data).
+    \item Noisy inputs: accidental plays, shared accounts, background listening.
+\end{itemize}
+&
+\begin{itemize}[nosep, leftmargin=*]
+    \item Signal ingestion collects behaviour but not the current need.
+    \item Wrong-timing inputs: the need changes faster than the profile is updated.
+\end{itemize}\\
+\hline
+\end{tabular}
+\end{table}

@@ -1,0 +1,22 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+simulator/results_quick/
+
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+report/main.pdf
+
+# OS
+.DS_Store

@@ -1,0 +1,2 @@
+case,quantity,closed_form,sim_mean,ci95_low,ci95_high,inside_ci
+"TO-BE C, default params",P(first track kept),0.6569571499999999,0.6554249999999999,0.6528012715063194,0.6580487284936805,True

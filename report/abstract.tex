@@ -1,0 +1,31 @@
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+Personalized recommendation services facilitate content discovery
+on digital platforms. However, recommendations based on historical
+behaviour may not reflect a listener's current listening context.
+
+This project analyses the personalized music recommendation process
+on Spotify from a Service Science perspective. Using the Work System
+Framework, a Resource--Value Map, and a process analysis, it locates
+a service failure: the process has no channel through which the
+listener can state the current context, so listeners correct the
+service by skipping and searching manually.
+
+A proposed context-declaration step is evaluated with a
+discrete-event simulation under stated assumptions. In the
+simulation, declaring the context reduces early skips and manual
+search but lengthens the time to the first accepted track unless
+the declaration takes about two seconds or less, and it outperforms
+inferring the context only when adoption is high or inference is
+unreliable. A second, neural experiment replaces the assumed listener
+with a network trained on real Spotify listening sessions. The real
+data confirm that tracks that do not fit the current need are skipped
+more often, but a choice among four broad context tags does not reduce
+skips: the context helps only if it is specific. No real listener used
+the declaration step, so its adoption and effort remain assumptions.
+
+\vspace{1em}
+\noindent\textbf{Keywords:}
+Service Science, Work System Framework, personalized recommendation,
+service process, discrete-event simulation, neural user model
