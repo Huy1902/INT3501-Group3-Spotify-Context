@@ -14,8 +14,8 @@ repeats the same comparison with a simulated listener that is closer
 to reality: a neural network trained on real Spotify listening
 sessions~\cite{brost2019mssd}. The network learns from real data how
 listeners react to the tracks they are offered, and then plays the
-listener in the simulation (Figure~\ref{fig:neural_pipeline}). The
-group had tried the same approach earlier on MovieLens-1M movie
+listener in the simulation (Figure~\ref{fig:neural_pipeline}). We
+had tried the same approach earlier on MovieLens-1M movie
 ratings (Table~\ref{tab:neural_auc}); listening sessions suit it
 better because, unlike ratings, they show how a listener reacts track
 by track.
@@ -60,7 +60,7 @@ contains 10{,}000 real listening sessions of 10 to 20 tracks, about
 (energy, acousticness, danceability, valence and others). Each session
 also records the hour of day, the type of playlist and whether the
 listener is a Premium user. The data contain no user identifiers and
-no declared activity. The group obtained the session log and the
+no declared activity. We obtained the session log and the
 track-feature file from a public Kaggle
 mirror of the mini release~\cite{kaggle2021mssdmirror}, which states
 no licence; the data are used here for course research only.

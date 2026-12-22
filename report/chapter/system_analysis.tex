@@ -20,10 +20,10 @@ interaction signals, generating recommendations,
 presenting personalized suggestions, and processing
 user feedback.
 
-Supporting components, including the music catalog
-and broader streaming infrastructure, are treated
-as external systems. Listening contexts, privacy
-requirements, and licensing arrangements represent
+Supporting components such as the broader streaming infrastructure, are treated
+as external systems. The music catalogue is not modelled as a component of the 
+service but as a resource that it acts upon.
+Listening contexts, privacy requirements, and licensing arrangements represent
 relevant environmental factors and constraints.
 This boundary allows the study to focus on how
 personalized recommendations are generated and
@@ -37,7 +37,7 @@ with the relevant external actors and systems.
     \centering
     \includegraphics[
         width=0.72\linewidth
-    ]{figures/context.png}
+    ]{figures/boundary.png}
 
     \caption{
         Conceptual System--Context Diagram of
@@ -64,10 +64,9 @@ deliver recommendations.
 Artists and record labels contribute musical
 content to the broader Spotify ecosystem and
 may benefit from additional audience discovery.
-
-Table~\ref{tab:spotify_actors} summarizes
-the main actors, their roles, and their
-contributions or potential benefits.
+However, artists and record labels do not interact directly
+with the recommendation process. As such, we opted to not model them as a separate actor; the music catalogue they
+provide will be treated as a resource that Spotify provides
 
 \begin{table}[htbp]
     \centering
@@ -108,8 +107,7 @@ contributions or potential benefits.
         Artists and record labels &
         Content providers &
         Supply the music catalogue and may benefit
-        from additional audience discovery. However, artists are considered a part of Spotify for brevity.  \\
-
+        from additional audience discovery. \\
         \hline
 
     \end{tabular}
@@ -127,7 +125,7 @@ The main framework of this report is the Work System
 Framework~\cite{alter2013work}. It is selected because it
 describes, in one model, the customers, the activities, the
 participants, the information, and the technologies of a service
-system. This matches the research question, which is about what
+system. This matches the research question well, which is about what
 information enters the recommendation activities and how the
 listener takes part in them. The framework is used throughout the
 report: its activities become the tasks of the BPMN diagram
@@ -135,7 +133,7 @@ report: its activities become the tasks of the BPMN diagram
 the diagnosed gap lies.
 
 Table~\ref{tab:wsf} applies each element of the framework to the
-case; the group's diagram of the work system is
+case; the diagram of the work system is
 Figure~\ref{fig:spotify_WS} in Appendix~\ref{app:process}.
 
 
@@ -152,19 +150,19 @@ Figure~\ref{fig:spotify_WS} in Appendix~\ref{app:process}.
         \hline
         Customers & Listeners who rely on personalized surfaces (Home feed, mixes) instead of searching. & They judge the value of each recommendation in their current context. \\
         \hline
-        Products / services & Ranked recommendations on Home; the resulting listening session. & The output (a feed) is not the value (music that fits the moment). \\
+        Products / services & Ranked recommendations (mixes) on the Home page. & The output (ranked mixes) is not the value (a listening session that supports the current activity or mood). \\
         \hline
-        Processes \& activities & Signal ingestion, feature engineering, candidate generation and ranking, display, feedback capture. & No activity takes the current context as input. \\
+        Processes \& activities & Spotify recommends based on the taste profile $\rightarrow$ the listener listens to a recommended mix, keeping or skipping tracks $\rightarrow$ the application records the listener's usage $\rightarrow$ Spotify updates the taste profile periodically $\rightarrow$ next recommendation. & No step takes the current context as input; the listener's corrections reach the ranking only after the periodic update. \\
         \hline
         Participants & Listeners (browse, select, skip, search); Spotify's recommendation and editorial teams. & The listener does the correction work (skips, searches). \\
         \hline
-        Information & Listening history, skips and likes, the long-term taste profile, catalogue metadata. & The current context is missing; history contains noise. \\
+        Information & Listening history (plays, skips, likes), the long-term taste profile, the music catalogue and its metadata. & The current context is missing; history contains noise. \\
         \hline
-        Technologies & Mobile application, recommendation models, feature stores, logging pipeline. & The app has no control to state context on Home. \\
+        Technologies & Mobile and desktop applications, recommendation models, feature stores, logging pipeline. & The app has no control to state context on Home: its chips filter by content type only (Figure~\ref{fig:spotify_home}). \\
         \hline
-        Environment & Listening situations (study, workout, commute, relaxing); privacy rules; licensing. & Context changes value, but sits outside the system. \\
+        Environment & Listening situations (study, workout, commute, relaxing); privacy law; licensing agreements. & Context changes value, but sits outside the system. \\
         \hline
-        Infrastructure & Streaming and compute infrastructure, catalogue. & Outside the boundary of this study. \\
+        Infrastructure & Streaming and compute infrastructure. & Outside the boundary of this study. \\
         \hline
         Strategies & Personalization to increase engagement and retention. & Wrong recommendations work against this strategy. \\
         \hline
@@ -176,33 +174,50 @@ Figure~\ref{fig:spotify_WS} in Appendix~\ref{app:process}.
 \label{sec:rvm}
 %---------------------------------------------------------------------
 
-Figure~\ref{fig:spotify_rvm} presents the Resource--Value Map.
-Its boundary is the recommendation service defined in
-Section~\ref{sec:boundary}: the music catalogue and the
-streaming infrastructure are inputs from outside, and the
-listener's context is an environmental factor.
+Figure~\ref{fig:spotify_rvm} presents the Resource--Value Map. It
+covers the system inside the boundary of
+Figure~\ref{fig:spotify_context}: the two actors, the resources they
+bring, and the activities in which those resources are combined.
+Artists and record labels, the streaming infrastructure, and the
+privacy and licensing rules lie outside the boundary and are not
+repeated in the map. The listener's situation (studying, commuting,
+relaxing) belongs to the environment; the listener's
+\emph{knowledge} of that situation appears in the map as a resource,
+the knowledge of the current need.
 
-\paragraph{Legend.} Blue boxes are actors; pink boxes are
-resources, split into operand resources (acted upon, such as data
-and the catalogue) and operant resources (that act, such as skills
-and algorithms); yellow boxes are service activities; orange boxes
-are the value proposition, value co-creation activities, and the
-outcome; the gold box is the context. Arrows are labelled with the
-relationship they represent (provides, integrated by, performs,
-proposes, affects).
+\paragraph{Legend}
+\begin{itemize}[nosep]
+    \item \textbf{Blue:} actors.
+    \item \textbf{Pink:} resources, either operand (acted upon) or
+    operant (acting on other resources).
+    \item \textbf{Yellow:} service activities.
+    \item \textbf{Orange:} value proposition, value co-creation and value.
+    \item \textbf{Arrows:} labelled with the relationship they show;
+    unlabelled arrows mean a resource is used in a service activity.
+\end{itemize}
+
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\linewidth]{figures/better_value_resource.png}
+    \includegraphics[width=0.95\linewidth]{figures/resource-value_map.png}
     \caption{Resource--Value Map of the recommendation service}
     \label{fig:spotify_rvm}
 \end{figure}
 
-Delivering recommendations is an output; discovering music that
-fits the moment is the intended outcome, and its value is judged by
-the listener. Table~\ref{tab:resources} lists the resources that are
-mobilised, who contributes and who uses them. Table~\ref{tab:bcr}
-gives the benefit, cost and risk for each party.
+Value is co-created when the two actors integrate their resources.
+The listener contributes skills, judgement and behaviour data by
+interacting; Spotify combines these with its catalogue, algorithms
+and editorial expertise to produce recommendations, and uses the
+listener's reactions to improve the next ones. The recommendations
+themselves are only an output: value arises in use
+(\emph{value-in-use}), when the listening session supports the
+listener's current activity or mood with acceptable effort, and only the listener can judge it (arrow \emph{determined
+by}). Because the listener's knowledge of the current need is never integrated, Spotify has
+to guess the moment from past behaviour; when the guess is wrong, the
+listener's effort goes into skipping and searching instead of into
+value. Table~\ref{tab:resources} lists the resources that are
+mobilised, who contributes them and who uses them, and
+Table~\ref{tab:bcr} gives the benefit, cost and risk for each party.
 
 \begin{table}[H]
     \centering
@@ -215,6 +230,8 @@ gives the benefit, cost and risk for each party.
         \textbf{Resource} & \textbf{Type} & \textbf{Contributed by} & \textbf{Used by} & \textbf{Flow} \\
         \hline
         Knowledge of the current need (activity, mood) & Operant & Listener & Nobody in the AS-IS process & Not transmitted: the gap studied here \\
+        \hline
+        Skills and judgement (choosing, evaluating, skipping) & Operant & Listener & Listener, while browsing and listening & Applied to each track; reaches Spotify only as plays and skips \\
         \hline
         Listening behaviour (plays, skips, likes, hides) & Operand (data) & Listener & Spotify's ranking & App $\rightarrow$ logging $\rightarrow$ profile \\
         \hline
@@ -258,7 +275,7 @@ quality of those inputs limits the quality of the service. Here the
 customer inputs are the listener's behaviour signals and,
 potentially, a statement of the current need.
 Table~\ref{tab:failure-sources} summarises the input-related
-failure sources seen through the two lenses. The group's UST
+failure sources seen through the two lenses. Our UST
 diagram is in Appendix~\ref{app:process}.
 
 \begin{table}[H]
