@@ -25,6 +25,7 @@ python3 -m venv .venv
 | `.venv/bin/python run_all.py` | Full run: calibration, verification, AS-IS vs TO-BE A and B, sensitivity sweeps, figures | 5–15 min |
 | `.venv/bin/python run_all.py --quick` | Smoke test with few replications; writes to `results_quick/` (not for the report) | about 30 s |
 | `.venv/bin/python run_tobe_c.py` | Adds TO-BE C with the same seeds; run after `run_all.py` | about 30 s |
+| `.venv/bin/python run_ablation.py` | Ablation: relaxes the assumptions one at a time and together (report Section 4.9); `--plot-only` redraws the figure | about 5 min |
 | `.venv/bin/python demo.py` | Quick comparison of AS-IS, TO-BE A and B for a live demo | about 1 s |
 
 Seeds are fixed, so every run gives the same numbers.
@@ -46,6 +47,7 @@ Seeds are fixed, so every run gives the same numbers.
 | `results/comparison_table.csv` | AS-IS vs TO-BE A vs TO-BE B, mean [95% CI] (report Table 4.3) |
 | `results/comparison_summary.csv`, `comparison_paired_diff.csv` | Same in long form; paired differences against AS-IS and A against B |
 | `results/tobe_c_*.csv` | TO-BE C: comparison table, paired differences, mis-declaration sweep, closed-form check |
+| `results/ablation_lift.csv`, `ablation_scenarios.csv` | Ablation: gain against the fit lift, and the relaxed configurations (report Table 4.5) |
 | `results/verification.csv`, `verification_recheck_60x8000.csv` | Simulation against closed-form values (report Section 4.5) |
 | `results/sensitivity_*.csv`, `break_even.csv` | One-at-a-time sweeps and break-even points (report Table 4.4) |
 | `results/replications_*.csv` | One row per policy and replication: the raw results |
@@ -62,6 +64,6 @@ Seeds are fixed, so every run gives the same numbers.
 | `simlib/verification.py` | Closed-form checks |
 | `simlib/stats.py` | 95% confidence intervals across replications and paired differences |
 | `simlib/figures.py` | Charts |
-| `run_all.py`, `run_tobe_c.py`, `demo.py` | Entry points (section 2) |
+| `run_all.py`, `run_tobe_c.py`, `run_ablation.py`, `demo.py` | Entry points (section 2) |
 
 The model, its assumptions and the metrics are described in the report, Chapter 4 and Appendix B.

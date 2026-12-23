@@ -412,6 +412,63 @@ last choice. If these conditions cannot be met, the simulation
 indicates that inferring the context is the stronger alternative.
 
 %---------------------------------------------------------------------
+\section{Ablation: Relaxing the Assumptions}
+\label{sec:ablation}
+%---------------------------------------------------------------------
+
+The gains of Table~\ref{tab:comparison} rest on assumptions that favour
+the context, above all that a track fitting the context is kept 29
+percentage points more often than one that does not (the \emph{fit
+lift}). We relaxed these assumptions one at a time and then all
+together, using values from the real sessions of
+Chapter~\ref{ch:neural}: a fit lift of about 11 points, the shares of
+the four listening modes as the context mix, and an inference accuracy
+equal to always guessing the largest mode. AS-IS is re-calibrated to
+35.05\% early skips in every configuration.
+
+\begin{table}[H]
+    \centering
+    \caption{Early skips avoided compared with AS-IS (percentage points)
+    when the assumptions are relaxed. All 95\% CIs are within
+    $\pm0.1$ point. Simulated data.}
+    \label{tab:ablation}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabularx}{\linewidth}{|>{\RaggedRight\arraybackslash}X|c|c|c|c|}
+        \hline
+        \textbf{Configuration} & \textbf{Fit lift} & \textbf{A} & \textbf{B} & \textbf{C} \\
+        \hline
+        Default (Table~\ref{tab:comparison}) & 29 & 5.29 & 7.59 & 2.25 \\
+        No noise filter & 29 & 4.84 & 6.83 & 2.00 \\
+        Weak targeting (precision 0.5) & 29 & 3.16 & 4.51 & 1.39 \\
+        More wrong tags (30\%) & 29 & 3.81 & 7.59 & 1.61 \\
+        Real-data fit lift & 11 & 1.75 & 2.44 & 0.77 \\
+        \hline
+        All relaxed (lower bound) & 11 & \textbf{0.45} & \textbf{0.66} & \textbf{0.08} \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{figures/sim/sim_ablation_lift.png}
+    \caption{Early skips avoided compared with AS-IS as fitting tracks
+    are preferred less strongly; the gain reaches zero when they are kept
+    no more often than others. Simulated data.}
+    \label{fig:sim_ablation}
+\end{figure}
+
+The fit lift decides the size of the gain: TO-BE~A avoids about 1.8
+fewer early skips for every 10 points of lift
+(Figure~\ref{fig:sim_ablation}). The other assumptions lower the gain
+but never close to zero. With everything relaxed, TO-BE~A avoids only
+0.45 points of early skips, TO-BE~B 0.66 and TO-BE~C almost nothing.
+This lower bound matches Chapter~\ref{ch:neural}, where a listener
+learned from real sessions shows no reduction for TO-BE~A and TO-BE~C
+and about one point for TO-BE~B. Only the order of magnitude should be
+compared, because the two experiments define a skip differently.
+
+%---------------------------------------------------------------------
 \section{Limits}
 \label{sec:limits}
 %---------------------------------------------------------------------
